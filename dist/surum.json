@@ -1,7 +1,7 @@
 {
   "version": "1.2.4",
-  "size": 1525760,
-  "sha256": "9578840a55e0151726a075312070cb5dda90b9c173068549d89943225037d1cd",
-  "notes": "Yazı tipi yükleme düzeltmesi",
+  "size": 1526272,
+  "sha256": "c33546bf05faa34b4a60c6400b3c57315901663691ecce2f9d736adc2030c30a",
+  "notes": "Yazı tipi yükleme düzeltmesi, güncelleme denetleme düğmesi",
   "setup": "YaziCalismaKagidi-Kurulum-1.2.4.msi"
 }

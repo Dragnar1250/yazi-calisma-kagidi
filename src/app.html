@@ -136,6 +136,7 @@ button:disabled{opacity:.5;cursor:default}
       <button class="main" id="pdf">PDF indir (yazdırmaya hazır A4)</button>
       <button id="png">Şeffaf PNG kaydet</button>
       <button id="fk">Kesik yazı tipi (.ttf)</button>
+      <button id="chk" hidden>Güncellemeleri denetle</button>
       <button id="fn">Noktalı yazı tipi (.ttf)</button>
       <button id="fo">İçi boş yazı tipi (.ttf)</button>
     </div>
@@ -424,16 +425,20 @@ const vnum = v => String(v).replace(/^v/, '').split('.').map(n => parseInt(n, 10
 const newer = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 let UPD = null;
 const RAW = 'https://raw.githubusercontent.com/' + REPO + '/main/dist/';
-async function checkUpdate() {
+async function checkUpdate(manual) {
+  const say = t => { if (manual) $('msg').textContent = t; };
   try {
+    if (manual) say('Güncellemeler denetleniyor…');
     const r = await fetch(RAW + 'surum.json?t=' + Date.now(), {cache: 'no-store'});
-    if (!r.ok) return;
-    const j = await r.json();
-    if (!j || !newer(j.version, APP_VERSION) || !/^YaziCalismaKagidi-Kurulum-[0-9.]+\.(exe|msi)$/.test(String(j.setup || ''))) return;
+    if (!r.ok) { say('Güncelleme bilgisi alınamadı (HTTP ' + r.status + ').'); return; }
+    const j = JSON.parse(await r.text());
+    if (!j || !/^YaziCalismaKagidi-Kurulum-[0-9.]+\.(exe|msi)$/.test(String(j.setup || ''))) { say('Güncelleme bilgisi okunamadı.'); return; }
+    if (!newer(j.version, APP_VERSION)) { say('Güncelsin: ' + APP_VERSION + ' en son sürüm.'); return; }
     UPD = {ver: String(j.version), url: 'https://github.com/' + REPO + '/raw/main/dist/' + j.setup, notes: String(j.notes || '')};
     $('updtxt').textContent = 'Yeni sürüm var: ' + UPD.ver + ' (sende ' + APP_VERSION + ')' + (UPD.notes ? ' — ' + UPD.notes : '');
     $('upd').hidden = false;
-  } catch (e) {}
+    say('Yeni sürüm var: ' + UPD.ver + '. Aşağıdaki "Yeni sürümü indir" düğmesine bas.');
+  } catch (e) { say('Güncelleme denetlenemedi: ' + (e && (e.message || e.name) || e)); }
 }
 async function doUpdate() {
   if (!UPD) return;
@@ -449,7 +454,8 @@ if (NL) {
   $('print').addEventListener('click', () => window.print());
   try { Neutralino.init(); Neutralino.events.on('windowClose', () => Neutralino.app.exit()); } catch (e) {}
   $('updbtn').addEventListener('click', doUpdate);
-  setTimeout(checkUpdate, 2500);
+  $('chk').hidden = false; $('chk').addEventListener('click', () => checkUpdate(true));
+  setTimeout(() => checkUpdate(false), 2500);
 }
 syncInputs();
 if (!S.rows.length) fill();
