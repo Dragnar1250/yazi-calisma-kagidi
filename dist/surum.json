@@ -1,7 +1,7 @@
 {
-  "version": "1.2.6",
-  "size": 1526784,
-  "sha256": "c8a1f93e7b924402cf320f48e2a8d56f7b9f0fa0cc209a25a5531752e1957ba2",
-  "notes": "Yazı tipi yükleme düzeltildi",
-  "setup": "YaziCalismaKagidi-Kurulum-1.2.6.msi"
+  "version": "1.2.7",
+  "size": 1527296,
+  "sha256": "94be75eb8ce4ffe637fb45e365af6b1779028e1dd10136a7a5e9cd2e9232f187",
+  "notes": "Ayarlar dosyada saklanır, aynı anda iki pencere açılabilir",
+  "setup": "YaziCalismaKagidi-Kurulum-1.2.7.msi"
 }

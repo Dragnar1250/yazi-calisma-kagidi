@@ -163,7 +163,13 @@ const DEF = () => ({ qtext:'Tane\nAnne ana an', qpreset:'yarim', qtrace:'kesik',
 let S;
 try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem('yck1') || '{}')); } catch (e) { S = DEF(); }
 const NL = !!window.NL_OS;
-const save = () => { const j = JSON.stringify(S); try { localStorage.setItem('yck1', j); } catch (e) {} };
+let nlReady = false, nlTimer = null;
+const save = () => {
+  const j = JSON.stringify(S);
+  try { localStorage.setItem('yck1', j); } catch (e) {}
+  // masaüstü: ayarlar uygulama klasöründeki dosyada; kayıtlı ayarlar okunmadan önce yazma (varsayılanlar ezmesin)
+  if (NL && nlReady) { clearTimeout(nlTimer); nlTimer = setTimeout(() => { try { Neutralino.storage.setData('ayarlar', JSON.stringify(S)).catch(() => {}); } catch (e) {} }, 300); }
+};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clean = s => [...String(s)].filter(c => c === ' ' || WID[c] != null).join('');
 const tw = (s, em) => [...s].reduce((a, c) => a + (WID[c] ?? 500), 0) / 1000 * em;
@@ -422,7 +428,7 @@ async function installFont(key, name) {
     }
   } catch (e) { $('msg').textContent = 'Yazı tipi açılamadı: ' + (e && (e.message || e.code) || e); }
 }
-const APP_VERSION = '1.2.6', REPO = 'Dragnar1250/yazi-calisma-kagidi';
+const APP_VERSION = '1.2.7', REPO = 'Dragnar1250/yazi-calisma-kagidi';
 const vnum = v => String(v).replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
 const newer = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 let UPD = null;
@@ -455,6 +461,18 @@ if (NL) {
   document.querySelector('.small').textContent = 'Word\'e yükle düğmeleri Windows\'un yazı tipi penceresini açar; orada "Yükle"ye basman yeterli. Harfler MEB TemelYazi\'den (HBY Tasarım) türetildi.';
   $('print').addEventListener('click', () => window.print());
   try { Neutralino.init(); Neutralino.events.on('windowClose', () => Neutralino.app.exit()); } catch (e) {}
+  let loading = false, tries = 0;
+  const loadCfg = async () => {
+    if (nlReady || loading) return; loading = true;
+    try { const j = await Neutralino.storage.getData('ayarlar'); S = Object.assign(DEF(), JSON.parse(j)); syncInputs(); nlReady = true; render(); }
+    catch (e) {
+      const code = e && e.code;
+      if (code === 'NE_ST_NOSTKEX' || code === 'NE_ST_INVSTKY' || e instanceof SyntaxError || tries >= 15) { nlReady = true; render(); }   // kayıt yok: mevcut ayarlarla başla
+      else { tries++; setTimeout(() => { loading = false; loadCfg(); }, 800); return; }                                          // bağlantı henüz yok: tekrar dene
+    }
+    loading = false;
+  };
+  Neutralino.events.on('ready', loadCfg); setTimeout(loadCfg, 1500);
   $('updbtn').addEventListener('click', doUpdate);
   $('chk').hidden = false; $('chk').addEventListener('click', () => checkUpdate(true));
   setTimeout(() => checkUpdate(false), 2500);
