@@ -13,11 +13,12 @@ OutFile "out\YaziCalismaKagidi-Kurulum-${VERSION}.exe"
 InstallDir "$LOCALAPPDATA\Programs\${APPID}"
 InstallDirRegKey HKCU "${UNKEY}" "InstallLocation"
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
+SetCompressor zlib
 BrandingText "${APPNAME} ${VERSION}"
 
 VIProductVersion "${VERSION}.0"
 VIAddVersionKey /LANG=1055 "ProductName" "${APPNAME}"
+VIAddVersionKey /LANG=1055 "CompanyName" "Efe Ergün"
 VIAddVersionKey /LANG=1055 "FileDescription" "${APPNAME} kurulumu"
 VIAddVersionKey /LANG=1055 "FileVersion" "${VERSION}"
 VIAddVersionKey /LANG=1055 "ProductVersion" "${VERSION}"

@@ -1,6 +1,6 @@
 # Yazı Çalışma Kâğıdı
 
-1. sınıf için kılavuz çizgili (sarı bantlı) yazı çalışma kâğıdı hazırlayan Windows uygulaması.
+1\. sınıf için kılavuz çizgili (sarı bantlı) yazı çalışma kâğıdı hazırlayan Windows uygulaması.
 MEB TemelYazi harfleriyle düz örnek, **silik (saydam)**, **kesik**, **noktalı** ve **içi boş** izleme satırları;
 üstte okul / sınıf / öğrenci adı / tarih, altta öğretmen adı.
 
