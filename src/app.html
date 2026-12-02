@@ -37,7 +37,8 @@ button:disabled{opacity:.5;cursor:default}
 .seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;min-width:64px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:44px;height:44px;padding:0;border-radius:50%}.sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
 .rows{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-.r{display:grid;grid-template-columns:22px 92px minmax(0,1fr) 44px;gap:6px;align-items:center}
+.r{display:grid;grid-template-columns:22px 88px minmax(0,1fr) 64px 44px;gap:6px;align-items:center}
+.r .rn{padding:6px 4px}.r .kb{width:44px;min-height:40px;padding:0;font-weight:700}.r .kb[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .r span{font-size:13px;color:var(--mute);text-align:right}
 .r select,.r input{min-height:40px;padding:6px 8px;font-size:15px}
 .r .rep{width:44px;min-height:40px;padding:0;font-size:18px}.r .rep[aria-pressed=true]{background:var(--ink);color:var(--panel)}
@@ -53,7 +54,7 @@ button:disabled{opacity:.5;cursor:default}
 .upd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;max-width:760px;margin:14px auto 0;padding:12px 14px;border:2px solid var(--red);border-radius:12px;background:var(--panel)}.upd span{font-weight:500}
 @media print{@page{size:A4;margin:0}html,body{background:#fff!important;margin:0}.top,.panel,.acts,.small,.msg{display:none!important}.wrap{display:block;padding:0}.stage{position:static}.paper{box-shadow:none;border-radius:0;width:210mm;height:296.5mm;max-width:none;aspect-ratio:auto;margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{position:static;order:-1}}
-@media(max-width:420px){.r{grid-template-columns:18px 80px minmax(0,1fr) 40px}.row2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.r{grid-template-columns:18px 74px minmax(0,1fr) 58px 40px}.row2{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -76,6 +77,10 @@ button:disabled{opacity:.5;cursor:default}
       <label>İzleme yazısı</label>
       <div class="seg" id="qtrace"><button data-v="kesik">Kesik</button><button data-v="nokta">Noktalı</button><button data-v="kontur">İçi boş</button><button data-v="silik">Silik</button></div>
       <label class="chk"><input type="checkbox" id="qrep"> Kısa kelimeleri satır boyunca tekrarla</label>
+      <div class="row2">
+        <div><label for="qn">Satırda kaç tekrar</label><select id="qn"><option value="0">Sığdığı kadar</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="8">8</option></select></div>
+        <div><label class="chk" style="margin-top:30px"><input type="checkbox" id="qk"> Tekrarlar kademeli</label></div>
+      </div>
       <button class="main" id="apply" style="width:100%;margin-top:6px">Satırlara uygula</button>
       <p class="hint">Uygulayınca aşağıdaki satır listesi baştan oluşur; sonra her satırı tek tek değiştirebilirsin.</p>
     </details>
@@ -97,7 +102,18 @@ button:disabled{opacity:.5;cursor:default}
       <div class="seg" id="size"><button data-v="5">Küçük</button><button data-v="6.5">Orta</button><button data-v="8">Büyük</button><button data-v="10">Çok büyük</button></div>
       <p class="hint" id="sizeinfo"></p>
       <div class="rows" id="rows"></div>
-      <p class="hint">⟳ tuşu: yazıyı satır boyunca tekrarlar. Kırmızı kenarlı satır sığmıyor demek; kısalt ya da satırı küçült.</p>
+      <p class="hint">Sağdaki kutu: satırda kaç kez yazılsın (Oto = satır dolana kadar). Sayı seçersen o kadar yazılır, satırın gerisi öğrencinin kendi yazması için boş kalır. <b>K</b>: o satırda tekrarlar kademeli değişir. Kırmızı kenarlı satır sığmıyor demek.</p>
+      <label>Kademe nasıl olsun (K açık satırlarda)</label>
+      <div class="seg" id="kmode"><button data-v="tur">Tür değişsin</button><button data-v="sol">Solsun</button></div>
+      <div class="row2">
+        <div><label for="kseq">Tür sırası</label><select id="kseq">
+          <option value="a">Düz → Silik → Kesik → Noktalı</option>
+          <option value="b">Düz → Kesik → Noktalı</option>
+          <option value="c">Düz → Silik → İçi boş → Kesik</option>
+          <option value="d">Düz → İçi boş → Noktalı</option>
+          <option value="e">Silik → Kesik → Noktalı</option></select></div>
+        <div><label for="kend">Sıra bitince</label><select id="kend"><option value="bos">Kalanlar boş</option><option value="son">Son türle devam</option></select></div>
+      </div>
     </details>
     <details><summary>Görünüm</summary>
       <label>Bant rengi</label>
@@ -121,7 +137,6 @@ button:disabled{opacity:.5;cursor:default}
       <button id="png">Şeffaf PNG kaydet</button>
       <button id="fk">Kesik yazı tipi (.ttf)</button>
       <button id="fn">Noktalı yazı tipi (.ttf)</button>
-      <button id="lnk" hidden>Masaüstü kısayolu</button>
       <button id="fo">İçi boş yazı tipi (.ttf)</button>
     </div>
     <div class="upd" id="upd" hidden><span id="updtxt"></span><button class="main" id="updbtn">Şimdi güncelle</button></div>
@@ -143,7 +158,7 @@ for (const k in F64) { try { document.fonts.add(new FontFace(FAM[k], b64buf(F64[
 
 const DEF = () => ({ qtext:'Tane\nAnne ana an', qpreset:'yarim', qtrace:'kesik', qrep:true,
   school:'Atatürk İlkokulu', cls:'1-A', title:'', tlabel:'Sınıf Öğretmeni', teacher:'Ayşe Yılmaz', showName:true, showDate:true,
-  size:'6.5', band:'sari', ink:'siyah', fade:'0.26', align:'sol', frame:true, lowline:true, rows:[] });
+  size:'6.5', band:'sari', ink:'siyah', fade:'0.26', qn:'0', qk:false, kmode:'tur', kseq:'a', kend:'bos', align:'sol', frame:true, lowline:true, rows:[] });
 let S;
 try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem('yck1') || '{}')); } catch (e) { S = DEF(); }
 const NL = !!window.NL_OS;
@@ -203,16 +218,33 @@ function layout() {
     const t = clean(r.t);
     let fits = true;
     if (r.s !== 'bos' && t.trim()) {
-      const w = tw(t, em), col = r.s === 'duz' || r.s === 'silik' || S.ink === 'siyah' ? '#111' : '#8d9196', al = r.s === 'silik' ? +S.fade : 1, ff = r.s === 'silik' ? 'duz' : r.s;
+      const w = tw(t, em);
       if (w > W) fits = false;
-      if (r.rep && w <= W) {
-        const sep = em*0.35, k = Math.max(1, Math.floor((W + sep) / (w + sep)));
-        const s2 = k > 1 ? Math.min((W - k*w) / (k - 1), em*1.2) : 0;
-        const total = k*w + (k - 1)*s2, start = S.align === 'orta' ? X0 + 2 + (W - total)/2 : X0 + 2;
-        for (let j = 0; j < k; j++) ops.push(Object.assign(txt(t, start + j*(w + s2), base, em, ff, col), {a: al}));
-      } else if (fits) {
-        ops.push(Object.assign(txt(t, S.align === 'orta' ? X0 + 2 + (W - w)/2 : X0 + 2, base, em, ff, col), {a: al}));
+      const cnt = r.n > 0 ? r.n : (r.rep ? 0 : 1), sep = em*0.35;
+      const fitK = Math.max(0, Math.floor((W + sep) / (w + sep)));
+      const k = cnt === 0 ? fitK : Math.min(cnt, fitK);
+      if (cnt > fitK) fits = false;
+      const SEQ = {a:['duz','silik','kesik','nokta'], b:['duz','kesik','nokta'], c:['duz','silik','kontur','kesik'], d:['duz','kontur','nokta'], e:['silik','kesik','nokta']}[S.kseq] || ['duz','silik','kesik','nokta'];
+      const look = (st, j) => {
+        let a = st === 'silik' ? +S.fade : 1;
+        if (r.k && k > 1 && S.kmode === 'sol') a = Math.max(0.12, a * (1 - 0.85 * j / (k - 1)));
+        const col = st === 'duz' || st === 'silik' || S.ink === 'siyah' ? '#111' : '#8d9196';
+        return {ff: st === 'silik' ? 'duz' : st, col, a: Math.round(a * 1000) / 1000};
+      };
+      const styleAt = j => {
+        if (!(r.k && k > 1 && S.kmode === 'tur')) return r.s;
+        const st = Math.max(0, SEQ.indexOf(r.s)), idx = st + j;
+        return idx < SEQ.length ? SEQ[idx] : (S.kend === 'son' ? SEQ[SEQ.length - 1] : 'bos');
+      };
+      const xs = [];
+      if (cnt === 1 && k === 1) xs.push(S.align === 'orta' ? X0 + 2 + (W - w)/2 : X0 + 2);
+      else if (k >= 1) {
+        // aralık her zaman "sığdığı kadar" düzenindeki gibi; açık sayıda ilk k kopya yazılır, gerisi öğrenciye boş kalır
+        const kk = fitK, s2 = kk > 1 ? Math.min((W - kk*w) / (kk - 1), em*1.2) : 0, total = kk*w + (kk - 1)*s2;
+        const st0 = S.align === 'orta' ? X0 + 2 + (W - total)/2 : X0 + 2;
+        for (let j = 0; j < k; j++) xs.push(st0 + j*(w + s2));
       }
+      xs.forEach((x, j) => { const st = styleAt(j); if (st === 'bos') return; const L2 = look(st, j); ops.push(Object.assign(txt(t, x, base, em, L2.ff, L2.col), {a: L2.a})); });
     }
     res.push(fits);
   }
@@ -268,19 +300,20 @@ function fill() {
     if (cur) words.push(cur);
   }
   const rep = w => S.qrep && tw(w, em) < W*0.45;
+  const RN = w => (rep(w) || +S.qn > 0) ? +S.qn : 1, RK = () => !!S.qk;
   const rows = [];
   if (!words.length) { for (let i = 0; i < n; i++) rows.push({s:'bos', t:'', rep:false}); S.rows = rows; return; }
   S.skipped = 0;
   if (S.qpreset === 'dongu') {
     let i = 0;
-    while (rows.length < n) { const w = words[i++ % words.length]; for (const s of ['duz', tr, 'bos']) if (rows.length < n) rows.push({s, t:s === 'bos' ? '' : w, rep:rep(w)}); }
+    while (rows.length < n) { const w = words[i++ % words.length]; for (const s of ['duz', tr, 'bos']) if (rows.length < n) rows.push({s, t:s === 'bos' ? '' : w, rep:rep(w), n:RN(w), k:RK()}); }
   } else {
     const m = S.qpreset === 'yarim' ? Math.ceil(n / 2) : n;
     const used = S.qpreset === 'izle' ? Math.min(words.length, m) : Math.min(words.length, Math.max(1, Math.floor(m / 2))), per = Math.max(1, Math.floor(m / used));
     S.skipped = words.length - used;
     for (let i = 0; i < m; i++) {
       const wi = Math.min(used - 1, Math.floor(i / per)), w = words[wi], first = i === wi*per;
-      rows.push({s: S.qpreset === 'izle' ? tr : (first ? 'duz' : tr), t:w, rep:rep(w)});
+      rows.push({s: S.qpreset === 'izle' ? tr : (first ? 'duz' : tr), t:w, rep:rep(w), n:RN(w), k:RK()});
     }
     while (rows.length < n) rows.push({s:'bos', t:'', rep:false});
   }
@@ -291,20 +324,21 @@ function rowsUI(L) {
   const box = $('rows');
   const opt = [['duz','Düz'],['silik','Silik'],['kesik','Kesik'],['nokta','Noktalı'],['kontur','İçi boş'],['bos','Boş']];
   if (box.children.length !== L.n) {
-    box.innerHTML = Array.from({length:L.n}, (_, i) => `<div class="r" data-i="${i}"><span>${i + 1}</span><select aria-label="${i + 1}. satır yazı türü">${opt.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select><input type="text" aria-label="${i + 1}. satır yazısı" autocomplete="off" spellcheck="false"><button class="rep" aria-label="${i + 1}. satırda tekrarla" title="Satır boyunca tekrarla">⟳</button></div>`).join('');
+    box.innerHTML = Array.from({length:L.n}, (_, i) => `<div class="r" data-i="${i}"><span>${i + 1}</span><select aria-label="${i + 1}. satır yazı türü">${opt.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select><input type="text" aria-label="${i + 1}. satır yazısı" autocomplete="off" spellcheck="false"><select class="rn" aria-label="${i + 1}. satırda tekrar sayısı"><option value="1">1</option><option value="0">Oto</option>${[2,3,4,5,6,7,8,10].map(v => `<option value="${v}">${v}×</option>`).join('')}</select><button class="kb" aria-label="${i + 1}. satırda kademeli tekrar" title="Tekrarlar kademeli değişsin">K</button></div>`).join('');
   }
   [...box.children].forEach((el, i) => {
     const r = S.rows[i];
-    const sel = el.querySelector('select'), inp = el.querySelector('input'), b = el.querySelector('.rep');
+    const sel = el.querySelector('select'), inp = el.querySelector('input'), rn = el.querySelector('.rn'), kb = el.querySelector('.kb');
+    const nv = String(r.n > 0 ? r.n : (r.rep ? 0 : 1)); if (rn.value !== nv) rn.value = nv;
     if (sel.value !== r.s) sel.value = r.s;
     if (document.activeElement !== inp && inp.value !== r.t) inp.value = r.t;
-    inp.disabled = r.s === 'bos'; b.disabled = r.s === 'bos';
-    b.setAttribute('aria-pressed', r.rep ? 'true' : 'false');
+    inp.disabled = r.s === 'bos'; rn.disabled = r.s === 'bos'; kb.disabled = r.s === 'bos';
+    kb.setAttribute('aria-pressed', r.k ? 'true' : 'false');
     el.classList.toggle('warn', !L.fits[i]);
   });
 }
 function segs() {
-  for (const [id, key] of [['qtrace','qtrace'],['size','size'],['ink','ink'],['align','align'],['fade','fade']])
+  for (const [id, key] of [['qtrace','qtrace'],['size','size'],['ink','ink'],['align','align'],['fade','fade'],['kmode','kmode']])
     for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.v === S[key] ? 'true' : 'false');
   for (const b of $('band').children) b.setAttribute('aria-pressed', b.dataset.v === S.band ? 'true' : 'false');
 }
@@ -319,17 +353,19 @@ function render() {
 /* ---------- olaylar ---------- */
 $('band').innerHTML = BANDS.map(b => `<button data-v="${b[0]}" style="background:${b[1]};${b[0] === 'yok' ? 'background-image:linear-gradient(135deg,transparent 45%,#c33 45%,#c33 55%,transparent 55%)' : ''}" aria-label="${b[2]}" title="${b[2]}"></button>`).join('');
 function syncInputs() { for (const id of ['qtext','school','cls','title','tlabel','teacher']) $(id).value = S[id];
-  for (const id of ['showName','showDate','frame','lowline','qrep']) $(id).checked = !!S[id]; $('qpreset').value = S.qpreset; }
+  for (const id of ['showName','showDate','frame','lowline','qrep','qk']) $(id).checked = !!S[id]; for (const id of ['qpreset','qn','kseq','kend']) $(id).value = S[id]; }
 for (const id of ['qtext','school','cls','title','tlabel','teacher']) { $(id).addEventListener('input', e => { S[id] = e.target.value; if (id !== 'qtext') render(); else save(); }); }
-for (const id of ['showName','showDate','frame','lowline','qrep']) { $(id).addEventListener('change', e => { S[id] = e.target.checked; render(); }); }
+for (const id of ['showName','showDate','frame','lowline','qrep','qk']) { $(id).addEventListener('change', e => { S[id] = e.target.checked; render(); }); }
 $('qpreset').addEventListener('change', e => { S.qpreset = e.target.value; save(); });
-for (const [id, key] of [['qtrace','qtrace'],['size','size'],['ink','ink'],['align','align'],['band','band'],['fade','fade']])
+for (const id of ['qn']) $(id).addEventListener('change', e => { S[id] = e.target.value; save(); });
+for (const id of ['kseq','kend']) $(id).addEventListener('change', e => { S[id] = e.target.value; render(); });
+for (const [id, key] of [['qtrace','qtrace'],['size','size'],['ink','ink'],['align','align'],['band','band'],['fade','fade'],['kmode','kmode']])
   $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[key] = b.dataset.v; if (key === 'size') { const old = S.rows; fill(); if (!S.qtext.trim()) S.rows = old; } render(); });
 $('apply').addEventListener('click', () => { fill(); render(); $('msg').textContent = S.skipped > 0 ? `Satırlar oluşturuldu; ${S.skipped} kelime bu sayfaya sığmadı (satırı küçült ya da "Sadece izleme" düzenini seç).` : 'Satırlar yeniden oluşturuldu.'; });
 $('rows').addEventListener('input', e => { const el = e.target.closest('.r'); if (!el) return; const i = +el.dataset.i, r = S.rows[i];
-  if (e.target.tagName === 'SELECT') { r.s = e.target.value; } else { r.t = e.target.value; } render(); });
-$('rows').addEventListener('change', e => { if (e.target.tagName === 'SELECT') { const el = e.target.closest('.r'); S.rows[+el.dataset.i].s = e.target.value; render(); } });
-$('rows').addEventListener('click', e => { const b = e.target.closest('.rep'); if (!b) return; const r = S.rows[+b.closest('.r').dataset.i]; r.rep = !r.rep; render(); });
+  if (e.target.classList.contains('rn')) { const v = +e.target.value; r.n = v; r.rep = v === 0; } else if (e.target.tagName === 'SELECT') { r.s = e.target.value; } else { r.t = e.target.value; } render(); });
+$('rows').addEventListener('change', e => { if (e.target.tagName === 'SELECT') { const el = e.target.closest('.r'), r = S.rows[+el.dataset.i]; if (e.target.classList.contains('rn')) { const v = +e.target.value; r.n = v; r.rep = v === 0; } else r.s = e.target.value; render(); } });
+$('rows').addEventListener('click', e => { const b = e.target.closest('.kb'); if (!b) return; const r = S.rows[+b.closest('.r').dataset.i]; r.k = !r.k; render(); });
 $('reset').addEventListener('click', () => { S = DEF(); syncInputs(); fill(); render(); $('msg').textContent = 'Varsayılanlara dönüldü.'; });
 
 let DL = null;
@@ -376,7 +412,7 @@ async function installFont(key, name) {
   } catch (e) { $('msg').textContent = 'Yazı tipi açılamadı: ' + (e && (e.message || e.code) || e); }
 }
 
-const APP_VERSION = '1.1.0', REPO = 'Dragnar1250/yazi-calisma-kagidi';
+const APP_VERSION = '1.2.0', REPO = 'Dragnar1250/yazi-calisma-kagidi';
 const vnum = v => String(v).replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
 const newer = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 let UPD = null;
@@ -392,52 +428,37 @@ async function checkUpdate() {
     $('upd').hidden = false;
   } catch (e) {}
 }
+async function sha256hex(buf) { const h = await crypto.subtle.digest('SHA-256', buf); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''); }
 async function doUpdate() {
   if (!UPD) return;
   const b = $('updbtn'); b.disabled = true;
   try {
     const exe = exePath();
     if (!exe) throw new Error('uygulama yolu bulunamadı');
-    const dir = (await Neutralino.os.getEnv('TEMP')) + '\\YaziCalismaKagidi';
-    try { await Neutralino.filesystem.createDirectory(dir); } catch (e) {}
-    const tmp = dir + '\\yeni-' + UPD.ver + '.exe', bat = dir + '\\guncelle.bat';
     if (UPD.url.indexOf('https://raw.githubusercontent.com/' + REPO + '/') !== 0) throw new Error('beklenmeyen indirme adresi');
     $('updtxt').textContent = 'İndiriliyor…';
-    const r = await Neutralino.os.execCommand('curl.exe -L --fail --silent --show-error -o "' + tmp + '" "' + UPD.url + '"');
-    if (r.exitCode !== 0) throw new Error((r.stdErr || 'indirme hatası').trim().slice(0, 160));
-    const st = await Neutralino.filesystem.getStats(tmp);
-    if (UPD.size && st.size !== UPD.size) throw new Error('dosya boyutu tutmadı');
-    const h = await Neutralino.os.execCommand('certutil -hashfile "' + tmp + '" SHA256');
-    const got = ((h.stdOut || '').match(/\b[a-f0-9]{64}\b/i) || [''])[0].toLowerCase();
-    if (got !== UPD.sha) { try { await Neutralino.filesystem.remove(tmp); } catch (e) {} throw new Error('doğrulama başarısız (parmak izi tutmadı)'); }
-    const lines = ['@echo off', 'set n=0', ':w', 'timeout /t 1 /nobreak >nul', 'set /a n+=1',
-      'copy /y "' + tmp + '" "' + exe + '" >nul 2>&1 || (if %n% lss 30 goto w)',
-      'reg query "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\YaziCalismaKagidi" >nul 2>&1 && reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\YaziCalismaKagidi" /v DisplayVersion /d "' + UPD.ver + '" /f >nul 2>&1',
-      'start "" "' + exe + '"', 'del "' + tmp + '" >nul 2>&1', '(goto) 2>nul & del "%~f0"'];
-    await Neutralino.filesystem.writeFile(bat, lines.join('\r\n') + '\r\n');
-    $('updtxt').textContent = 'Güncelleniyor, uygulama birazdan yeniden açılacak…';
-    await Neutralino.os.execCommand('cmd /c start "" /min "' + bat + '"', {background: true});
-    setTimeout(() => Neutralino.app.exit(), 300);
+    const r = await fetch(UPD.url, {cache: 'no-store'});
+    if (!r.ok) throw new Error('indirme hatası (' + r.status + ')');
+    const buf = await r.arrayBuffer();
+    if (UPD.size && buf.byteLength !== UPD.size) throw new Error('dosya boyutu tutmadı');
+    if ((await sha256hex(buf)) !== UPD.sha) throw new Error('doğrulama başarısız (parmak izi tutmadı)');
+    const old = exe.replace(/\.exe$/i, '.eski.exe');
+    try { await Neutralino.filesystem.remove(old); } catch (e) {}
+    await Neutralino.filesystem.move(exe, old);          // çalışan exe yeniden adlandırılabilir
+    try { await Neutralino.filesystem.writeBinaryFile(exe, buf); }
+    catch (e) { try { await Neutralino.filesystem.move(old, exe); } catch (e2) {} throw e; }
+    $('updtxt').textContent = 'Güncellendi, yeni sürüm açılıyor…';
+    await Neutralino.os.spawnProcess('"' + exe + '"');
+    setTimeout(() => Neutralino.app.exit(), 400);
   } catch (e) { $('updtxt').textContent = 'Güncellenemedi: ' + (e && (e.message || e.code) || e); b.disabled = false; }
 }
-
+async function cleanOld() { try { const exe = exePath(); if (exe) await Neutralino.filesystem.remove(exe.replace(/\.exe$/i, '.eski.exe')); } catch (e) {} }
 function exePath() {
   let exe = (window.NL_ARGS && NL_ARGS[0]) || '';
   if (!/^[a-z]:\\/i.test(exe) && window.NL_PATH) exe = NL_PATH.replace(/\//g, '\\') + '\\' + exe.split(/[\\/]/).pop();
   return /\.exe$/i.test(exe) ? exe : '';
 }
-async function ensureShortcut(force) {
-  try {
-    const exe = exePath(); if (!exe) return;
-    if (!force && S.kisayol === exe) return;
-    const q = v => "'" + String(v).replace(/'/g, "''") + "'";
-    const dir = exe.replace(/\\[^\\]+$/, '');
-    const ps = "$d=[Environment]::GetFolderPath('Desktop'); $s=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $d ('Yaz'+[char]0x131+' '+[char]0xC7+'al'+[char]0x131+[char]0x15F+'ma K'+[char]0xE2+[char]0x11F+[char]0x131+'d'+[char]0x131+'.lnk'))); $s.TargetPath=" + q(exe) + "; $s.WorkingDirectory=" + q(dir) + "; $s.IconLocation=" + q(exe + ',0') + "; $s.Description='Yazi calisma kagidi'; $s.Save(); 'OK'";
-    const r = await Neutralino.os.execCommand('powershell -NoProfile -NonInteractive -Command "' + ps.replace(/"/g, '\\"') + '"');
-    if (r.exitCode === 0 && /OK/.test(r.stdOut)) { S.kisayol = exe; save(); if (force) $('msg').textContent = 'Masaüstüne "Yazı Çalışma Kâğıdı" kısayolu oluşturuldu.'; }
-    else if (force) $('msg').textContent = 'Kısayol oluşturulamadı: ' + (r.stdErr || r.stdOut || '').trim().slice(0, 160);
-  } catch (e) { if (force) $('msg').textContent = 'Kısayol oluşturulamadı: ' + (e && (e.message || e.code) || e); }
-}
+
 let cfgPath = null, cfgTimer = null, cfgLoaded = false;
 async function cfgDir() { if (!cfgPath) { const d = (await Neutralino.os.getEnv('APPDATA')) + '\\YaziCalismaKagidi'; try { await Neutralino.filesystem.createDirectory(d); } catch (e) {} cfgPath = d + '\\ayarlar.json'; } return cfgPath; }
 function nlSave(j) { clearTimeout(cfgTimer); cfgTimer = setTimeout(async () => { if (!cfgLoaded) return; try { await Neutralino.filesystem.writeFile(await cfgDir(), j); } catch (e) {} }, 400); }
@@ -445,7 +466,7 @@ async function nlLoad() {
   if (cfgLoaded) return; 
   try { const j = await Neutralino.filesystem.readFile(await cfgDir()); S = Object.assign(DEF(), JSON.parse(j)); syncInputs(); render(); } catch (e) {}
   cfgLoaded = true;
-  ensureShortcut(false);
+  cleanOld();
 }
 if (NL) {
   $('print').hidden = false; document.querySelector('.top p').textContent += ' Sürüm ' + APP_VERSION + '.'; $('pdf').classList.remove('main'); $('pdf').textContent = 'PDF olarak kaydet';
@@ -455,7 +476,6 @@ if (NL) {
   try { Neutralino.init(); Neutralino.events.on('windowClose', () => Neutralino.app.exit()); } catch (e) {}
   Neutralino.events.on('ready', nlLoad); setTimeout(nlLoad, 1500);
   $('updbtn').addEventListener('click', doUpdate);
-  $('lnk').hidden = false; $('lnk').addEventListener('click', () => ensureShortcut(true));
   setTimeout(checkUpdate, 2500);
 }
 syncInputs();

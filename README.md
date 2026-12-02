@@ -5,7 +5,9 @@ MEB TemelYazi harfleriyle düz örnek, **silik (saydam)**, **kesik**, **noktalı
 üstte okul / sınıf / öğrenci adı / tarih, altta öğretmen adı.
 
 ## İndir
-- **[Kurulum (önerilen)](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/YaziCalismaKagidi-Kurulum-1.1.0.exe)** — yönetici izni gerekmez; masaüstü ve Başlat menüsü kısayolu ekler, "Uygulamalar" listesinden kaldırılabilir.
+[Releases](https://github.com/Dragnar1250/yazi-calisma-kagidi/releases/latest) sayfasından ya da doğrudan:
+
+- **[Kurulum (önerilen)](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/YaziCalismaKagidi-Kurulum-1.2.0.exe)** — yönetici izni gerekmez; masaüstü ve Başlat menüsü kısayolu ekler, "Uygulamalar" listesinden kaldırılabilir.
 - **[Kurulumsuz tek dosya](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/YaziCalismaKagidi.exe)**
 - Word için yazı tipleri: [Kesik](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/TemelYazi-Kesik.ttf) · [Noktalı](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/TemelYazi-Noktali.ttf) · [İçi boş](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/TemelYazi-Kontur.ttf)
 
@@ -17,6 +19,7 @@ Windows "bilgisayarınız korundu" derse: **Ek bilgi → Yine de çalıştır** 
 - Hızlı doldurma: kelimeleri yaz, düzen seç (yarısı yazılı / tamamı / döngü / sadece izleme).
 - Satır satır düzenleme, satır boyunca tekrarlama, 4 satır büyüklüğü, 5 bant rengi.
 - Yazdır, PDF olarak kaydet, **şeffaf PNG** (arka planı saydam, 300 dpi).
+- Satırda kaç kez yazılacağı (gerisi öğrenciye boş kalır) ve tekrarlarda kademeli geçiş (Düz → Silik → Kesik → Noktalı ya da giderek solma).
 - Kesik / noktalı / içi boş yazı tiplerini Word'e yükleme (Windows'un yazı tipi penceresiyle).
 - Ayarlar hatırlanır; uygulama açılışta GitHub'daki yeni sürümü kontrol edip tek tıkla güncellenir.
 

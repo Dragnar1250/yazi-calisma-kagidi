@@ -41,9 +41,6 @@ VIAddVersionKey /LANG=1055 "LegalCopyright" "Harfler: MEB TemelYazi (HBY Tasarı
 !insertmacro MUI_LANGUAGE "Turkish"
 
 Section "Kur"
-  ; açık bir kopya varsa kapat (dosya kilitli kalmasın)
-  nsExec::Exec 'taskkill /im "${EXE}" /f'
-  Sleep 400
   SetOutPath "$INSTDIR"
   File "files\${EXE}"
   File "files\OKUBENI.txt"
@@ -73,11 +70,10 @@ Section "Kur"
 SectionEnd
 
 Section "Uninstall"
-  nsExec::Exec 'taskkill /im "${EXE}" /f'
-  Sleep 400
   Delete "$DESKTOP\${APPNAME}.lnk"
   RMDir /r "$SMPROGRAMS\${APPNAME}"
   Delete "$INSTDIR\${EXE}"
+  Delete "$INSTDIR\YaziCalismaKagidi.eski.exe"
   Delete "$INSTDIR\OKUBENI.txt"
   RMDir /r "$INSTDIR\Yazi tipleri"
   RMDir /r "$INSTDIR\.tmp"

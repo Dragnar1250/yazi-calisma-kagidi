@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/neutralinojs/neutralinojs/main/schemas/neutralino.config.schema.json",
   "applicationId": "tr.yazicalisma.kagit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "defaultMode": "window",
   "port": 0,
   "documentRoot": "/resources/",
@@ -14,13 +14,20 @@
     "writeToLogFile": false
   },
   "nativeAllowList": [
-    "app.*",
-    "os.*",
-    "filesystem.*",
-    "storage.*",
+    "app.exit",
+    "os.getEnv",
+    "os.open",
+    "os.spawnProcess",
+    "os.showSaveDialog",
+    "filesystem.readFile",
+    "filesystem.writeFile",
+    "filesystem.writeBinaryFile",
+    "filesystem.createDirectory",
+    "filesystem.getStats",
+    "filesystem.move",
+    "filesystem.remove",
     "window.*",
-    "events.*",
-    "debug.log"
+    "events.*"
   ],
   "modes": {
     "window": {
