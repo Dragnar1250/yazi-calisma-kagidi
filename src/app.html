@@ -420,7 +420,7 @@ async function installFont(key, name) {
     }
   } catch (e) { $('msg').textContent = 'Yazı tipi açılamadı: ' + (e && (e.message || e.code) || e); }
 }
-const APP_VERSION = '1.2.4', REPO = 'Dragnar1250/yazi-calisma-kagidi';
+const APP_VERSION = '1.2.5', REPO = 'Dragnar1250/yazi-calisma-kagidi';
 const vnum = v => String(v).replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
 const newer = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 let UPD = null;
