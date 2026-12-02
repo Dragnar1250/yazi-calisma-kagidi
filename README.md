@@ -5,11 +5,11 @@ MEB TemelYazi harfleriyle düz örnek, **silik (saydam)**, **kesik**, **noktalı
 üstte okul / sınıf / öğrenci adı / tarih, altta öğretmen adı.
 
 ## İndir
-[Son sürüm](https://github.com/Dragnar1250/yazi-calisma-kagidi/releases/latest) sayfasından:
+- **[Kurulum (önerilen)](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/YaziCalismaKagidi-Kurulum-1.1.0.exe)** — yönetici izni gerekmez; masaüstü ve Başlat menüsü kısayolu ekler, "Uygulamalar" listesinden kaldırılabilir.
+- **[Kurulumsuz tek dosya](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/YaziCalismaKagidi.exe)**
+- Word için yazı tipleri: [Kesik](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/TemelYazi-Kesik.ttf) · [Noktalı](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/TemelYazi-Noktali.ttf) · [İçi boş](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/TemelYazi-Kontur.ttf)
 
-- **YaziCalismaKagidi-Kurulum-x.y.z.exe** — kurulum (önerilen). Yönetici izni gerekmez; masaüstü ve Başlat menüsü kısayolu ekler, "Uygulamalar" listesinden kaldırılabilir.
-- **YaziCalismaKagidi.exe** — kurulumsuz tek dosya.
-- **TemelYazi-Kesik.ttf / TemelYazi-Noktali.ttf / TemelYazi-Kontur.ttf** — Word'de kullanmak için yazı tipleri.
+Güncellemeler uygulamanın içinden otomatik gelir (`dist/surum.json`, SHA-256 doğrulamalı).
 
 Windows "bilgisayarınız korundu" derse: **Ek bilgi → Yine de çalıştır** (uygulama imzasız).
 
