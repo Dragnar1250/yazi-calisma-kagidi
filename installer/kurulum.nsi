@@ -44,6 +44,8 @@ VIAddVersionKey /LANG=1055 "LegalCopyright" "Harfler: MEB TemelYazi (HBY Tasarı
 Section "Kur"
   SetOutPath "$INSTDIR"
   File "files\${EXE}"
+  File "files\resources.neu"
+  File "files\icon.ico"
   File "files\OKUBENI.txt"
   SetOutPath "$INSTDIR\Yazi tipleri"
   File "files\TemelYazi-Kesik.ttf"
@@ -52,15 +54,15 @@ Section "Kur"
   SetOutPath "$INSTDIR"
   WriteUninstaller "$INSTDIR\Kaldir.exe"
 
-  CreateShortCut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0
+  CreateShortCut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\icon.ico" 0
   CreateDirectory "$SMPROGRAMS\${APPNAME}"
-  CreateShortCut "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0
+  CreateShortCut "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\icon.ico" 0
   CreateShortCut "$SMPROGRAMS\${APPNAME}\Yazı tipleri klasörü.lnk" "$INSTDIR\Yazi tipleri"
   CreateShortCut "$SMPROGRAMS\${APPNAME}\${APPNAME} kaldır.lnk" "$INSTDIR\Kaldir.exe"
 
   WriteRegStr HKCU "${UNKEY}" "DisplayName" "${APPNAME}"
   WriteRegStr HKCU "${UNKEY}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "${UNKEY}" "DisplayIcon" "$INSTDIR\${EXE},0"
+  WriteRegStr HKCU "${UNKEY}" "DisplayIcon" "$INSTDIR\icon.ico"
   WriteRegStr HKCU "${UNKEY}" "Publisher" "Efe Ergün"
   WriteRegStr HKCU "${UNKEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNKEY}" "UninstallString" '"$INSTDIR\Kaldir.exe"'
@@ -75,6 +77,8 @@ Section "Uninstall"
   RMDir /r "$SMPROGRAMS\${APPNAME}"
   Delete "$INSTDIR\${EXE}"
   Delete "$INSTDIR\YaziCalismaKagidi.eski.exe"
+  Delete "$INSTDIR\resources.neu"
+  Delete "$INSTDIR\icon.ico"
   Delete "$INSTDIR\OKUBENI.txt"
   RMDir /r "$INSTDIR\Yazi tipleri"
   RMDir /r "$INSTDIR\.tmp"

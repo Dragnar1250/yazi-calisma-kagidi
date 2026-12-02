@@ -413,7 +413,7 @@ async function installFont(key, name) {
     $('msg').textContent = 'Windows\'un yazı tipi penceresi açıldı: üstteki "Yükle" düğmesine bas. Sonra Word\'ü kapatıp aç; listede "' + name + '" olarak çıkar.';
   } catch (e) { $('msg').textContent = 'Yazı tipi açılamadı: ' + (e && (e.message || e.code) || e); }
 }
-const APP_VERSION = '1.2.1', REPO = 'Dragnar1250/yazi-calisma-kagidi';
+const APP_VERSION = '1.2.2', REPO = 'Dragnar1250/yazi-calisma-kagidi';
 const vnum = v => String(v).replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
 const newer = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 let UPD = null;
