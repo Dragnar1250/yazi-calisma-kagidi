@@ -51,7 +51,7 @@ button:disabled{opacity:.5;cursor:default}
 .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px auto 0;max-width:760px}
 .acts button{flex:1 1 180px}
 .small{font-size:13px;color:var(--mute);text-align:center;margin:10px auto 0;max-width:640px}
-.upd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;max-width:760px;margin:14px auto 0;padding:12px 14px;border:2px solid var(--red);border-radius:12px;background:var(--panel)}.upd span{font-weight:500}
+.upd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;max-width:760px;margin:14px auto 0;padding:12px 14px;border:2px solid var(--red);border-radius:12px;background:var(--panel)}.upd[hidden]{display:none}.upd span{font-weight:500;color:var(--ink)}
 @media print{@page{size:A4;margin:0}html,body{background:#fff!important;margin:0}.top,.panel,.acts,.small,.msg{display:none!important}.wrap{display:block;padding:0}.stage{position:static}.paper{box-shadow:none;border-radius:0;width:210mm;height:296.5mm;max-width:none;aspect-ratio:auto;margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{position:static;order:-1}}
 @media(max-width:420px){.r{grid-template-columns:18px 74px minmax(0,1fr) 58px 40px}.row2{grid-template-columns:minmax(0,1fr)}}
@@ -452,7 +452,7 @@ document.fonts.ready.then(render);
 if (!NL) (async () => { for (let i = 0; i < 60 && !window.claude; i++) await new Promise(r => setTimeout(r, 100));
   try { DL = window.claude ? await window.claude.use('downloads') : null; } catch (e) { DL = null; }
   if (!DL) for (const id of ['pdf','png','fk','fn','fo']) $(id).title = 'İndirme yalnız claude.ai üzerinde çalışır'; })();
-window.__test = {layout, pdf, png, fill, get S() { return S; }, set S(v) { S = v; }, render};
+window.__test = {checkUpdate: typeof checkUpdate === 'function' ? checkUpdate : null, get UPD() { return typeof UPD !== 'undefined' ? UPD : null; }, layout, pdf, png, fill, get S() { return S; }, set S(v) { S = v; }, render};
 }
 </script>
 </body>
