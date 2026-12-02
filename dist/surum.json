@@ -1,7 +1,7 @@
 {
-  "version": "1.2.7",
-  "size": 1527296,
-  "sha256": "94be75eb8ce4ffe637fb45e365af6b1779028e1dd10136a7a5e9cd2e9232f187",
-  "notes": "Ayarlar dosyada saklanır, aynı anda iki pencere açılabilir",
-  "setup": "YaziCalismaKagidi-Kurulum-1.2.7.msi"
+  "version": "1.3.0",
+  "size": 1548800,
+  "sha256": "f8aef9c56e7a53e0a01ee45e1ab95bde39dd5793ea40643be0a0fc34d08a96ce",
+  "notes": "Kesik/Noktalı harfler çizgilere tam oturuyor, z/v/W/M/N/A köşeleri düzeldi; Silik ince çizgi oldu; Çok küçük boy eklendi (Çok büyük kalktı); tekrar sayısı ve K tüm satırlara uygulanıp kaydediliyor.",
+  "setup": "YaziCalismaKagidi-Kurulum-1.3.0.msi"
 }

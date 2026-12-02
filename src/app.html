@@ -78,7 +78,7 @@ button:disabled{opacity:.5;cursor:default}
       <div class="seg" id="qtrace"><button data-v="kesik">Kesik</button><button data-v="nokta">Noktalı</button><button data-v="kontur">İçi boş</button><button data-v="silik">Silik</button></div>
       <label class="chk"><input type="checkbox" id="qrep"> Kısa kelimeleri satır boyunca tekrarla</label>
       <div class="row2">
-        <div><label for="qn">Satırda kaç tekrar</label><select id="qn"><option value="0">Sığdığı kadar</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="8">8</option></select></div>
+        <div><label for="qn">Satırda kaç tekrar</label><select id="qn"><option value="0">Sığdığı kadar</option><option value="1">1 (tekrarsız)</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="10">10</option></select></div>
         <div><label class="chk" style="margin-top:30px"><input type="checkbox" id="qk"> Tekrarlar kademeli</label></div>
       </div>
       <button class="main" id="apply" style="width:100%;margin-top:6px">Satırlara uygula</button>
@@ -99,9 +99,10 @@ button:disabled{opacity:.5;cursor:default}
     </details>
     <details open><summary>Satırlar</summary>
       <label>Satır büyüklüğü</label>
-      <div class="seg" id="size"><button data-v="5">Küçük</button><button data-v="6.5">Orta</button><button data-v="8">Büyük</button><button data-v="10">Çok büyük</button></div>
+      <div class="seg" id="size"><button data-v="4">Çok küçük</button><button data-v="5">Küçük</button><button data-v="6.5">Orta</button><button data-v="8">Büyük</button></div>
       <p class="hint" id="sizeinfo"></p>
       <div class="rows" id="rows"></div>
+      <label class="chk"><input type="checkbox" id="replink"> Tekrar sayısını ve K'yı bir satırda değiştirince tüm satırlara uygula</label>
       <p class="hint">Sağdaki kutu: satırda kaç kez yazılsın (Oto = satır dolana kadar). Sayı seçersen o kadar yazılır, satırın gerisi öğrencinin kendi yazması için boş kalır. <b>K</b>: o satırda tekrarlar kademeli değişir. Kırmızı kenarlı satır sığmıyor demek.</p>
       <label>Kademe nasıl olsun (K açık satırlarda)</label>
       <div class="seg" id="kmode"><button data-v="tur">Tür değişsin</button><button data-v="sol">Solsun</button></div>
@@ -119,7 +120,7 @@ button:disabled{opacity:.5;cursor:default}
       <label>Bant rengi</label>
       <div class="sw" id="band"></div>
       <label>Silik yazının tonu</label>
-      <div class="seg" id="fade"><button data-v="0.16">Çok açık</button><button data-v="0.26">Açık</button><button data-v="0.4">Orta</button></div>
+      <div class="seg" id="fade"><button data-v="0.22">Çok açık</button><button data-v="0.35">Açık</button><button data-v="0.5">Orta</button></div>
       <label>Kesik / noktalı / içi boş yazının rengi</label>
       <div class="seg" id="ink"><button data-v="siyah">Siyah</button><button data-v="gri">Gri</button></div>
       <label>Yazı hizası</label>
@@ -148,10 +149,10 @@ button:disabled{opacity:.5;cursor:default}
 __SCRIPTS__
 <script>
 {
-const F64 = {duz:"__DUZ__", kesik:"__KESIK__", nokta:"__NOKTA__", kontur:"__KONTUR__"};
+const F64 = {duz:"__DUZ__", kesik:"__KESIK__", nokta:"__NOKTA__", kontur:"__KONTUR__", ince:"__INCE__"};
 const WID = __WIDTHS__;
-const FAM = {duz:'TYDuz', kesik:'TYKesik', nokta:'TYNokta', kontur:'TYKontur'};
-const FILE = {duz:'TemelYazi-Duz.ttf', kesik:'TemelYazi-Kesik.ttf', nokta:'TemelYazi-Noktali.ttf', kontur:'TemelYazi-Kontur.ttf'};
+const FAM = {duz:'TYDuz', kesik:'TYKesik', nokta:'TYNokta', kontur:'TYKontur', ince:'TYInce'};
+const FILE = {duz:'TemelYazi-Duz.ttf', kesik:'TemelYazi-Kesik.ttf', nokta:'TemelYazi-Noktali.ttf', kontur:'TemelYazi-Kontur.ttf', ince:'TemelYazi-Ince.ttf'};
 const BANDS = [['sari','#fff1a6','Sarı'],['mavi','#d4e6ff','Mavi'],['pembe','#ffd8e5','Pembe'],['yesil','#dbf2d3','Yeşil'],['yok','#ffffff','Bantsız (siyah-beyaz baskı)']];
 const $ = id => document.getElementById(id);
 const b64buf = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
@@ -159,9 +160,12 @@ for (const k in F64) { try { document.fonts.add(new FontFace(FAM[k], b64buf(F64[
 
 const DEF = () => ({ qtext:'Tane\nAnne ana an', qpreset:'yarim', qtrace:'kesik', qrep:true,
   school:'Atatürk İlkokulu', cls:'1-A', title:'', tlabel:'Sınıf Öğretmeni', teacher:'Ayşe Yılmaz', showName:true, showDate:true,
-  size:'6.5', band:'sari', ink:'siyah', fade:'0.26', qn:'0', qk:false, kmode:'tur', kseq:'a', kend:'bos', align:'sol', frame:true, lowline:true, rows:[] });
+  size:'6.5', band:'sari', ink:'siyah', fade:'0.35', qn:'0', qk:false, replink:true, kmode:'tur', kseq:'a', kend:'bos', align:'sol', frame:true, lowline:true, rows:[] });
 let S;
 try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem('yck1') || '{}')); } catch (e) { S = DEF(); }
+// eski sürümlerden gelen ayarları yeni seçeneklere taşı (Çok büyük kalktı; silik artık ince çizgi, tonlar biraz koyu)
+function migrate() { if (S.size === '10') S.size = '8'; const fm = {'0.16':'0.22','0.26':'0.35','0.4':'0.5'}; if (fm[S.fade]) S.fade = fm[S.fade]; if (S.replink == null) S.replink = true; }
+migrate();
 const NL = !!window.NL_OS;
 let nlReady = false, nlTimer = null;
 const save = () => {
@@ -236,7 +240,7 @@ function layout() {
         let a = st === 'silik' ? +S.fade : 1;
         if (r.k && k > 1 && S.kmode === 'sol') a = Math.max(0.12, a * (1 - 0.85 * j / (k - 1)));
         const col = st === 'duz' || st === 'silik' || S.ink === 'siyah' ? '#111' : '#8d9196';
-        return {ff: st === 'silik' ? 'duz' : st, col, a: Math.round(a * 1000) / 1000};
+        return {ff: st === 'silik' ? 'ince' : st, col, a: Math.round(a * 1000) / 1000};
       };
       const styleAt = j => {
         if (!(r.k && k > 1 && S.kmode === 'tur')) return r.s;
@@ -360,19 +364,23 @@ function render() {
 /* ---------- olaylar ---------- */
 $('band').innerHTML = BANDS.map(b => `<button data-v="${b[0]}" style="background:${b[1]};${b[0] === 'yok' ? 'background-image:linear-gradient(135deg,transparent 45%,#c33 45%,#c33 55%,transparent 55%)' : ''}" aria-label="${b[2]}" title="${b[2]}"></button>`).join('');
 function syncInputs() { for (const id of ['qtext','school','cls','title','tlabel','teacher']) $(id).value = S[id];
-  for (const id of ['showName','showDate','frame','lowline','qrep','qk']) $(id).checked = !!S[id]; for (const id of ['qpreset','qn','kseq','kend']) $(id).value = S[id]; }
+  for (const id of ['showName','showDate','frame','lowline','qrep','qk','replink']) $(id).checked = !!S[id]; for (const id of ['qpreset','qn','kseq','kend']) $(id).value = S[id]; }
 for (const id of ['qtext','school','cls','title','tlabel','teacher']) { $(id).addEventListener('input', e => { S[id] = e.target.value; if (id !== 'qtext') render(); else save(); }); }
-for (const id of ['showName','showDate','frame','lowline','qrep','qk']) { $(id).addEventListener('change', e => { S[id] = e.target.checked; render(); }); }
+for (const id of ['showName','showDate','frame','lowline','qrep','replink']) { $(id).addEventListener('change', e => { S[id] = e.target.checked; render(); }); }
+// tekrar ayarını tüm yazılı satırlara uygula ve varsayılan olarak sakla (satırlar yeniden oluşunca da aynı kalsın)
+function linkRep(v) { S.qn = String(v); if (v === 0) S.qrep = true; for (const r of S.rows) if (r.s !== 'bos') { r.n = v; r.rep = v === 0; } $('qn').value = S.qn; $('qrep').checked = !!S.qrep; }
+function linkK(k) { S.qk = k; for (const r of S.rows) if (r.s !== 'bos') r.k = k; $('qk').checked = k; }
+$('qk').addEventListener('change', e => { S.qk = e.target.checked; if (S.replink) linkK(S.qk); render(); });
 $('qpreset').addEventListener('change', e => { S.qpreset = e.target.value; save(); });
-for (const id of ['qn']) $(id).addEventListener('change', e => { S[id] = e.target.value; save(); });
+$('qn').addEventListener('change', e => { S.qn = e.target.value; if (S.replink) linkRep(+S.qn); render(); });
 for (const id of ['kseq','kend']) $(id).addEventListener('change', e => { S[id] = e.target.value; render(); });
 for (const [id, key] of [['qtrace','qtrace'],['size','size'],['ink','ink'],['align','align'],['band','band'],['fade','fade'],['kmode','kmode']])
   $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[key] = b.dataset.v; if (key === 'size') { const old = S.rows; fill(); if (!S.qtext.trim()) S.rows = old; } render(); });
 $('apply').addEventListener('click', () => { fill(); render(); $('msg').textContent = S.skipped > 0 ? `Satırlar oluşturuldu; ${S.skipped} kelime bu sayfaya sığmadı (satırı küçült ya da "Sadece izleme" düzenini seç).` : 'Satırlar yeniden oluşturuldu.'; });
 $('rows').addEventListener('input', e => { const el = e.target.closest('.r'); if (!el) return; const i = +el.dataset.i, r = S.rows[i];
-  if (e.target.classList.contains('rn')) { const v = +e.target.value; r.n = v; r.rep = v === 0; } else if (e.target.tagName === 'SELECT') { r.s = e.target.value; } else { r.t = e.target.value; } render(); });
-$('rows').addEventListener('change', e => { if (e.target.tagName === 'SELECT') { const el = e.target.closest('.r'), r = S.rows[+el.dataset.i]; if (e.target.classList.contains('rn')) { const v = +e.target.value; r.n = v; r.rep = v === 0; } else r.s = e.target.value; render(); } });
-$('rows').addEventListener('click', e => { const b = e.target.closest('.kb'); if (!b) return; const r = S.rows[+b.closest('.r').dataset.i]; r.k = !r.k; render(); });
+  if (e.target.classList.contains('rn')) { const v = +e.target.value; r.n = v; r.rep = v === 0; if (S.replink) linkRep(v); } else if (e.target.tagName === 'SELECT') { r.s = e.target.value; } else { r.t = e.target.value; } render(); });
+$('rows').addEventListener('change', e => { if (e.target.tagName === 'SELECT') { const el = e.target.closest('.r'), r = S.rows[+el.dataset.i]; if (e.target.classList.contains('rn')) { const v = +e.target.value; r.n = v; r.rep = v === 0; if (S.replink) linkRep(v); } else r.s = e.target.value; render(); } });
+$('rows').addEventListener('click', e => { const b = e.target.closest('.kb'); if (!b) return; const r = S.rows[+b.closest('.r').dataset.i]; r.k = !r.k; if (S.replink) linkK(r.k); render(); });
 $('reset').addEventListener('click', () => { S = DEF(); syncInputs(); fill(); render(); $('msg').textContent = 'Varsayılanlara dönüldü.'; });
 
 let DL = null;
@@ -413,9 +421,10 @@ async function installFont(key, name) {
     const base = String(window.NL_PATH || '.').replace(/\//g, '\\');
     const dir = base + '\\YaziTipleri';
     const path = dir + '\\' + FILE[key];
-    let have = false;
-    try { await Neutralino.filesystem.getStats(path); have = true; } catch (e) {}
-    if (!have) { try { await Neutralino.filesystem.createDirectory(dir); } catch (e) {} await Neutralino.filesystem.writeBinaryFile(path, b64buf(F64[key]).buffer); }
+    // dosyayı her seferinde uygulamadaki güncel sürümle yaz (eski sürüm kalmasın); yazılamazsa mevcut dosya kullanılır
+    try { await Neutralino.filesystem.createDirectory(dir); } catch (e) {}
+    try { await Neutralino.filesystem.writeBinaryFile(path, b64buf(F64[key]).buffer); }
+    catch (e) { await Neutralino.filesystem.getStats(path); }
     try {
       // .ttf başka bir programla (ör. Word) ilişkilendirilmiş olabilir: Windows'un yazı tipi önizleyicisini doğrudan aç
       // fontview.exe komut satırını kendisi okur ve tırnakları dosya adına katar: yol boşluksuz ve tırnaksız verilir
@@ -428,7 +437,7 @@ async function installFont(key, name) {
     }
   } catch (e) { $('msg').textContent = 'Yazı tipi açılamadı: ' + (e && (e.message || e.code) || e); }
 }
-const APP_VERSION = '1.2.7', REPO = 'Dragnar1250/yazi-calisma-kagidi';
+const APP_VERSION = '1.3.0', REPO = 'Dragnar1250/yazi-calisma-kagidi';
 const vnum = v => String(v).replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
 const newer = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 let UPD = null;
@@ -464,7 +473,7 @@ if (NL) {
   let loading = false, tries = 0;
   const loadCfg = async () => {
     if (nlReady || loading) return; loading = true;
-    try { const j = await Neutralino.storage.getData('ayarlar'); S = Object.assign(DEF(), JSON.parse(j)); syncInputs(); nlReady = true; render(); }
+    try { const j = await Neutralino.storage.getData('ayarlar'); S = Object.assign(DEF(), JSON.parse(j)); migrate(); syncInputs(); nlReady = true; render(); }
     catch (e) {
       const code = e && e.code;
       if (code === 'NE_ST_NOSTKEX' || code === 'NE_ST_INVSTKY' || e instanceof SyntaxError || tries >= 15) { nlReady = true; render(); }   // kayıt yok: mevcut ayarlarla başla
