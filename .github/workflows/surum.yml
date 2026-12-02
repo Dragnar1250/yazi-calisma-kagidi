@@ -17,10 +17,10 @@ jobs:
           V=$(jq -r .version dist/surum.json)
           NOT=$(jq -r .notes dist/surum.json)
           printf '%s\n\n%s\n\n%s\n' "**$NOT**" \
-            "- **YaziCalismaKagidi-Kurulum-$V.exe**: kurulum (önerilen). Yönetici izni gerekmez; masaüstü ve Başlat menüsü kısayolu ekler." \
+            "- **YaziCalismaKagidi-Kurulum-$V.msi**: kurulum (önerilen). Yönetici izni gerekmez; masaüstü ve Başlat menüsü kısayolu ekler." \
             "- **YaziCalismaKagidi-Tasinabilir-$V.zip**: kurulumsuz. **TemelYazi-*.ttf**: Word için yazı tipleri. Windows uyarı verirse: Ek bilgi → Yine de çalıştır." > notlar.md
           if gh release view "v$V" >/dev/null 2>&1; then
-            gh release upload "v$V" dist/*.exe dist/*.zip dist/*.ttf --clobber
+            gh release upload "v$V" dist/*.msi dist/*.zip dist/*.ttf --clobber
           else
-            gh release create "v$V" dist/*.exe dist/*.zip dist/*.ttf --title "Yazı Çalışma Kâğıdı $V" --notes-file notlar.md --latest
+            gh release create "v$V" dist/*.msi dist/*.zip dist/*.ttf --title "Yazı Çalışma Kâğıdı $V" --notes-file notlar.md --latest
           fi

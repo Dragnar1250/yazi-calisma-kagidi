@@ -1,7 +1,7 @@
 {
-  "version": "1.2.2",
-  "size": 1565301,
-  "sha256": "7b3d13f3a35d9f4dbc998a6e9ccf22c156e4c51236a1fead1e5a26f0e915c27c",
-  "notes": "Resmi Neutralino exe'si (antivirüs uyumlu)",
-  "setup": "YaziCalismaKagidi-Kurulum-1.2.2.exe"
+  "version": "1.2.3",
+  "size": 1525248,
+  "sha256": "b2749ced8389b863dc0109cb7fdeaf80b54bad6519654abd3a925adbab5dae38",
+  "notes": "MSI kurulum (antivirüs uyumlu)",
+  "setup": "YaziCalismaKagidi-Kurulum-1.2.3.msi"
 }

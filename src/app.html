@@ -413,7 +413,7 @@ async function installFont(key, name) {
     $('msg').textContent = 'Windows\'un yazı tipi penceresi açıldı: üstteki "Yükle" düğmesine bas. Sonra Word\'ü kapatıp aç; listede "' + name + '" olarak çıkar.';
   } catch (e) { $('msg').textContent = 'Yazı tipi açılamadı: ' + (e && (e.message || e.code) || e); }
 }
-const APP_VERSION = '1.2.2', REPO = 'Dragnar1250/yazi-calisma-kagidi';
+const APP_VERSION = '1.2.3', REPO = 'Dragnar1250/yazi-calisma-kagidi';
 const vnum = v => String(v).replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
 const newer = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 let UPD = null;
@@ -423,7 +423,7 @@ async function checkUpdate() {
     const r = await fetch(RAW + 'surum.json?t=' + Date.now(), {cache: 'no-store'});
     if (!r.ok) return;
     const j = await r.json();
-    if (!j || !newer(j.version, APP_VERSION) || !/^YaziCalismaKagidi-Kurulum-[0-9.]+\.exe$/.test(String(j.setup || ''))) return;
+    if (!j || !newer(j.version, APP_VERSION) || !/^YaziCalismaKagidi-Kurulum-[0-9.]+\.(exe|msi)$/.test(String(j.setup || ''))) return;
     UPD = {ver: String(j.version), url: 'https://github.com/' + REPO + '/raw/main/dist/' + j.setup, notes: String(j.notes || '')};
     $('updtxt').textContent = 'Yeni sürüm var: ' + UPD.ver + ' (sende ' + APP_VERSION + ')' + (UPD.notes ? ' — ' + UPD.notes : '');
     $('upd').hidden = false;
@@ -431,7 +431,7 @@ async function checkUpdate() {
 }
 async function doUpdate() {
   if (!UPD) return;
-  try { await Neutralino.os.open(UPD.url); $('updtxt').textContent = 'Kurulum tarayıcında iniyor. İnince çalıştır; uygulama yeni sürümle güncellenir, ayarların korunur.'; }
+  try { await Neutralino.os.open(UPD.url); $('updtxt').textContent = 'Kurulum tarayıcında iniyor. İnince çalıştır; eski sürümün yerine geçer, ayarların korunur.'; }
   catch (e) { $('updtxt').textContent = 'İndirme açılamadı: ' + (e && (e.message || e.code) || e); }
 }
 

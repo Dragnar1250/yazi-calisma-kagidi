@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="Yazi Calisma Kagidi" Language="1055" Version="$(var.Version)"
+           Manufacturer="Efe Ergun" UpgradeCode="89F59E03-324F-5F81-ADF3-50077EC967CD">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"
+             Description="Yazi Calisma Kagidi kurulumu" Comments="1. sinif yazi calisma kagidi" Manufacturer="Efe Ergun" Languages="1055"/>
+    <MajorUpgrade DowngradeErrorMessage="Daha yeni bir surum zaten kurulu."/>
+    <Media Id="1" Cabinet="app.cab" EmbedCab="yes"/>
+    <Icon Id="AppIcon" SourceFile="../files/icon.ico"/>
+    <Property Id="ARPPRODUCTICON" Value="AppIcon"/>
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/Dragnar1250/yazi-calisma-kagidi"/>
+    <Property Id="ARPNOMODIFY" Value="1"/>
+    <Property Id="ARPNOREPAIR" Value="1"/>
+    <Property Id="ALLUSERS" Value="2"/>
+    <Property Id="MSIINSTALLPERUSER" Value="1"/>
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="ProgramsDir" Name="Programs">
+          <Directory Id="INSTALLDIR" Name="YaziCalismaKagidi">
+            <Component Id="CoreFiles" Guid="4769627D-9D89-5F05-9258-8ED1C5DF5798">
+              <RegistryValue Root="HKCU" Key="Software\YaziCalismaKagidi" Name="kurulu" Type="integer" Value="1" KeyPath="yes"/>
+              <File Id="AppExe" Name="YaziCalismaKagidi.exe" Source="../files/YaziCalismaKagidi.exe"/>
+              <File Id="AppRes" Name="resources.neu" Source="../files/resources.neu"/>
+              <File Id="AppIco" Name="icon.ico" Source="../files/icon.ico"/>
+              <File Id="AppTxt" Name="OKUBENI.txt" Source="../files/OKUBENI.txt"/>
+              <RemoveFolder Id="RmInstall" On="uninstall"/>
+            </Component>
+            <Directory Id="FontDir" Name="Yazi tipleri">
+              <Component Id="FontFiles" Guid="152003E5-FB83-57F2-98A0-6DB1D816348B">
+                <RegistryValue Root="HKCU" Key="Software\YaziCalismaKagidi" Name="yazitipleri" Type="integer" Value="1" KeyPath="yes"/>
+                <File Id="FKesik" Name="TemelYazi-Kesik.ttf" Source="../files/TemelYazi-Kesik.ttf"/>
+                <File Id="FNokta" Name="TemelYazi-Noktali.ttf" Source="../files/TemelYazi-Noktali.ttf"/>
+                <File Id="FKontur" Name="TemelYazi-Kontur.ttf" Source="../files/TemelYazi-Kontur.ttf"/>
+                <RemoveFolder Id="RmFonts" On="uninstall"/>
+              </Component>
+            </Directory>
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="DesktopFolder" Name="Desktop">
+        <Component Id="DeskShortcut" Guid="BB4C6D30-07E6-54E2-BA99-A2C6F29C7CFB">
+          <Shortcut Id="DeskLnk" Name="Yazi Calisma Kagidi" Target="[INSTALLDIR]YaziCalismaKagidi.exe" WorkingDirectory="INSTALLDIR" Icon="AppIcon"/>
+          <RegistryValue Root="HKCU" Key="Software\YaziCalismaKagidi" Name="masaustu" Type="integer" Value="1" KeyPath="yes"/>
+        </Component>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="MenuDir" Name="Yazi Calisma Kagidi">
+          <Component Id="MenuShortcut" Guid="0C711AE0-E7C8-59A0-AD4C-73A4602E29AF">
+            <Shortcut Id="MenuLnk" Name="Yazi Calisma Kagidi" Target="[INSTALLDIR]YaziCalismaKagidi.exe" WorkingDirectory="INSTALLDIR" Icon="AppIcon"/>
+            <RemoveFolder Id="RmMenu" On="uninstall"/>
+            <RegistryValue Root="HKCU" Key="Software\YaziCalismaKagidi" Name="menu" Type="integer" Value="1" KeyPath="yes"/>
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+
+    <Feature Id="Main" Title="Yazi Calisma Kagidi" Level="1">
+      <ComponentRef Id="CoreFiles"/>
+      <ComponentRef Id="FontFiles"/>
+      <ComponentRef Id="DeskShortcut"/>
+      <ComponentRef Id="MenuShortcut"/>
+    </Feature>
+  </Product>
+</Wix>
