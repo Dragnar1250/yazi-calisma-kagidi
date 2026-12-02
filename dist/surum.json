@@ -1,7 +1,7 @@
 {
-  "version": "1.2.5",
-  "size": 1526272,
-  "sha256": "5cd8f9f2bf94ac1a40a9ee76f7bbf439cabc5ff0684300132798d9b02b634d12",
-  "notes": "Yazı tipleri Windows'ta yüklenebilir hale getirildi",
-  "setup": "YaziCalismaKagidi-Kurulum-1.2.5.msi"
+  "version": "1.2.6",
+  "size": 1526784,
+  "sha256": "c8a1f93e7b924402cf320f48e2a8d56f7b9f0fa0cc209a25a5531752e1957ba2",
+  "notes": "Yazı tipi yükleme düzeltildi",
+  "setup": "YaziCalismaKagidi-Kurulum-1.2.6.msi"
 }
