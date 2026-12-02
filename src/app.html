@@ -409,11 +409,17 @@ async function installFont(key, name) {
     let have = false;
     try { await Neutralino.filesystem.getStats(path); have = true; } catch (e) {}
     if (!have) { try { await Neutralino.filesystem.createDirectory(dir); } catch (e) {} await Neutralino.filesystem.writeBinaryFile(path, b64buf(F64[key]).buffer); }
-    await Neutralino.os.open(path);
-    $('msg').textContent = 'Windows\'un yazı tipi penceresi açıldı: üstteki "Yükle" düğmesine bas. Sonra Word\'ü kapatıp aç; listede "' + name + '" olarak çıkar.';
+    try {
+      // .ttf başka bir programla (ör. Word) ilişkilendirilmiş olabilir: Windows'un yazı tipi önizleyicisini doğrudan aç
+      await Neutralino.os.spawnProcess('fontview.exe "' + path + '"');
+      $('msg').textContent = 'Windows\'un yazı tipi penceresi açıldı: üstteki "Yükle" düğmesine bas. Sonra Word\'ü kapatıp aç; listede "' + name + '" olarak çıkar.';
+    } catch (e) {
+      await Neutralino.os.open(dir);
+      $('msg').textContent = '"Yazi tipleri" klasörü açıldı: ' + FILE[key] + ' dosyasına sağ tıklayıp "Yükle"yi seç. Sonra Word\'ü kapatıp aç.';
+    }
   } catch (e) { $('msg').textContent = 'Yazı tipi açılamadı: ' + (e && (e.message || e.code) || e); }
 }
-const APP_VERSION = '1.2.3', REPO = 'Dragnar1250/yazi-calisma-kagidi';
+const APP_VERSION = '1.2.4', REPO = 'Dragnar1250/yazi-calisma-kagidi';
 const vnum = v => String(v).replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
 const newer = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 let UPD = null;

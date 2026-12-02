@@ -7,8 +7,8 @@ MEB TemelYazi harfleriyle düz örnek, **silik (saydam)**, **kesik**, **noktalı
 ## İndir
 [Releases](https://github.com/Dragnar1250/yazi-calisma-kagidi/releases/latest) sayfasından ya da doğrudan:
 
-- **[Kurulum (önerilen, .msi)](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/YaziCalismaKagidi-Kurulum-1.2.3.msi)** — yönetici izni gerekmez; masaüstü ve Başlat menüsü kısayolu ekler, "Uygulamalar" listesinden kaldırılabilir.
-- **[Kurulumsuz (taşınabilir) zip](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/YaziCalismaKagidi-Tasinabilir-1.2.3.zip)** — klasöre çıkar, `YaziCalismaKagidi.exe`'yi çalıştır.
+- **[Kurulum (önerilen, .msi)](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/YaziCalismaKagidi-Kurulum-1.2.4.msi)** — yönetici izni gerekmez; masaüstü ve Başlat menüsü kısayolu ekler, "Uygulamalar" listesinden kaldırılabilir.
+- **[Kurulumsuz (taşınabilir) zip](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/YaziCalismaKagidi-Tasinabilir-1.2.4.zip)** — klasöre çıkar, `YaziCalismaKagidi.exe`'yi çalıştır.
 - Word için yazı tipleri: [Kesik](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/TemelYazi-Kesik.ttf) · [Noktalı](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/TemelYazi-Noktali.ttf) · [İçi boş](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/TemelYazi-Kontur.ttf)
 
 Yeni sürüm çıkınca uygulama haber verir; "Yeni sürümü indir" ile kurulum iner (`dist/surum.json`).

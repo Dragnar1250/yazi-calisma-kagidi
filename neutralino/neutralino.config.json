@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/neutralinojs/neutralinojs/main/schemas/neutralino.config.schema.json",
   "applicationId": "tr.yazicalisma.kagit",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "defaultMode": "window",
   "port": 51807,
   "documentRoot": "/resources/",
@@ -21,7 +21,8 @@
     "filesystem.createDirectory",
     "filesystem.getStats",
     "window.*",
-    "events.*"
+    "events.*",
+    "os.spawnProcess"
   ],
   "modes": {
     "window": {

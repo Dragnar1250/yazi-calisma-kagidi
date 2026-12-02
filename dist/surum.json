@@ -1,7 +1,7 @@
 {
-  "version": "1.2.3",
-  "size": 1525248,
-  "sha256": "f204242a53c1258177065b79fe189abbf8a97c77a605e4032e03b78478ae4b5b",
-  "notes": "MSI kurulum (antivirüs uyumlu)",
-  "setup": "YaziCalismaKagidi-Kurulum-1.2.3.msi"
+  "version": "1.2.4",
+  "size": 1525760,
+  "sha256": "9578840a55e0151726a075312070cb5dda90b9c173068549d89943225037d1cd",
+  "notes": "Yazı tipi yükleme düzeltmesi",
+  "setup": "YaziCalismaKagidi-Kurulum-1.2.4.msi"
 }
