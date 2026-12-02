@@ -1,7 +1,7 @@
 {
-  "version": "1.2.0",
-  "size": 3599360,
-  "sha256": "fa4d65445a42faf85e5839d2d19ca13317226ce74e95365d811d7838672d00df",
-  "notes": "Tekrar sayısı, kademeli tekrar, daha güvenli güncelleme",
-  "setup": "YaziCalismaKagidi-Kurulum-1.2.0.exe"
+  "version": "1.2.1",
+  "size": 3596800,
+  "sha256": "6535690c752705094367934f9765225401fac7bf0a57d483988cb26f4188d89a",
+  "notes": "Antivirüs uyumlu sürüm",
+  "setup": "YaziCalismaKagidi-Kurulum-1.2.1.exe"
 }

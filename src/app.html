@@ -139,7 +139,7 @@ button:disabled{opacity:.5;cursor:default}
       <button id="fn">Noktalı yazı tipi (.ttf)</button>
       <button id="fo">İçi boş yazı tipi (.ttf)</button>
     </div>
-    <div class="upd" id="upd" hidden><span id="updtxt"></span><button class="main" id="updbtn">Şimdi güncelle</button></div>
+    <div class="upd" id="upd" hidden><span id="updtxt"></span><button class="main" id="updbtn">Yeni sürümü indir</button></div>
     <p class="msg" id="msg" role="status"></p>
     <p class="small">Yazı tiplerini Word'de kullanmak için .ttf dosyasına çift tıklayıp "Yükle"ye bas; Word'de "TemelYazi Kesik", "TemelYazi Noktalı" ve "TemelYazi Kontur" olarak çıkar. Harfler MEB TemelYazi'den (HBY Tasarım) türetildi.</p>
   </section>
@@ -162,7 +162,7 @@ const DEF = () => ({ qtext:'Tane\nAnne ana an', qpreset:'yarim', qtrace:'kesik',
 let S;
 try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem('yck1') || '{}')); } catch (e) { S = DEF(); }
 const NL = !!window.NL_OS;
-const save = () => { const j = JSON.stringify(S); if (NL) { nlSave(j); } else { try { localStorage.setItem('yck1', j); } catch (e) {} } };
+const save = () => { const j = JSON.stringify(S); try { localStorage.setItem('yck1', j); } catch (e) {} };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clean = s => [...String(s)].filter(c => c === ' ' || WID[c] != null).join('');
 const tw = (s, em) => [...s].reduce((a, c) => a + (WID[c] ?? 500), 0) / 1000 * em;
@@ -403,16 +403,17 @@ $('fo').addEventListener('click', () => NL ? installFont('kontur', 'TemelYazi Ko
 
 async function installFont(key, name) {
   try {
-    const dir = (await Neutralino.os.getEnv('TEMP')) + '\\YaziCalismaKagidi';
-    try { await Neutralino.filesystem.createDirectory(dir); } catch (e) {}
+    const base = String(window.NL_PATH || '.').replace(/\//g, '\\');
+    const dir = base + '\\Yazi tipleri';
     const path = dir + '\\' + FILE[key];
-    try { await Neutralino.filesystem.writeBinaryFile(path, b64buf(F64[key]).buffer); } catch (e) { await Neutralino.filesystem.getStats(path); }
+    let have = false;
+    try { await Neutralino.filesystem.getStats(path); have = true; } catch (e) {}
+    if (!have) { try { await Neutralino.filesystem.createDirectory(dir); } catch (e) {} await Neutralino.filesystem.writeBinaryFile(path, b64buf(F64[key]).buffer); }
     await Neutralino.os.open(path);
     $('msg').textContent = 'Windows\'un yazı tipi penceresi açıldı: üstteki "Yükle" düğmesine bas. Sonra Word\'ü kapatıp aç; listede "' + name + '" olarak çıkar.';
   } catch (e) { $('msg').textContent = 'Yazı tipi açılamadı: ' + (e && (e.message || e.code) || e); }
 }
-
-const APP_VERSION = '1.2.0', REPO = 'Dragnar1250/yazi-calisma-kagidi';
+const APP_VERSION = '1.2.1', REPO = 'Dragnar1250/yazi-calisma-kagidi';
 const vnum = v => String(v).replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
 const newer = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 let UPD = null;
@@ -422,59 +423,25 @@ async function checkUpdate() {
     const r = await fetch(RAW + 'surum.json?t=' + Date.now(), {cache: 'no-store'});
     if (!r.ok) return;
     const j = await r.json();
-    if (!j || !newer(j.version, APP_VERSION) || !/^[a-f0-9]{64}$/i.test(String(j.sha256 || ''))) return;
-    UPD = {ver: String(j.version), url: RAW + 'YaziCalismaKagidi.exe?v=' + encodeURIComponent(j.version), size: +j.size || 0, sha: String(j.sha256).toLowerCase(), notes: String(j.notes || '')};
+    if (!j || !newer(j.version, APP_VERSION) || !/^YaziCalismaKagidi-Kurulum-[0-9.]+\.exe$/.test(String(j.setup || ''))) return;
+    UPD = {ver: String(j.version), url: 'https://github.com/' + REPO + '/raw/main/dist/' + j.setup, notes: String(j.notes || '')};
     $('updtxt').textContent = 'Yeni sürüm var: ' + UPD.ver + ' (sende ' + APP_VERSION + ')' + (UPD.notes ? ' — ' + UPD.notes : '');
     $('upd').hidden = false;
   } catch (e) {}
 }
-async function sha256hex(buf) { const h = await crypto.subtle.digest('SHA-256', buf); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''); }
 async function doUpdate() {
   if (!UPD) return;
-  const b = $('updbtn'); b.disabled = true;
-  try {
-    const exe = exePath();
-    if (!exe) throw new Error('uygulama yolu bulunamadı');
-    if (UPD.url.indexOf('https://raw.githubusercontent.com/' + REPO + '/') !== 0) throw new Error('beklenmeyen indirme adresi');
-    $('updtxt').textContent = 'İndiriliyor…';
-    const r = await fetch(UPD.url, {cache: 'no-store'});
-    if (!r.ok) throw new Error('indirme hatası (' + r.status + ')');
-    const buf = await r.arrayBuffer();
-    if (UPD.size && buf.byteLength !== UPD.size) throw new Error('dosya boyutu tutmadı');
-    if ((await sha256hex(buf)) !== UPD.sha) throw new Error('doğrulama başarısız (parmak izi tutmadı)');
-    const old = exe.replace(/\.exe$/i, '.eski.exe');
-    try { await Neutralino.filesystem.remove(old); } catch (e) {}
-    await Neutralino.filesystem.move(exe, old);          // çalışan exe yeniden adlandırılabilir
-    try { await Neutralino.filesystem.writeBinaryFile(exe, buf); }
-    catch (e) { try { await Neutralino.filesystem.move(old, exe); } catch (e2) {} throw e; }
-    $('updtxt').textContent = 'Güncellendi, yeni sürüm açılıyor…';
-    await Neutralino.os.spawnProcess('"' + exe + '"');
-    setTimeout(() => Neutralino.app.exit(), 400);
-  } catch (e) { $('updtxt').textContent = 'Güncellenemedi: ' + (e && (e.message || e.code) || e); b.disabled = false; }
-}
-async function cleanOld() { try { const exe = exePath(); if (exe) await Neutralino.filesystem.remove(exe.replace(/\.exe$/i, '.eski.exe')); } catch (e) {} }
-function exePath() {
-  let exe = (window.NL_ARGS && NL_ARGS[0]) || '';
-  if (!/^[a-z]:\\/i.test(exe) && window.NL_PATH) exe = NL_PATH.replace(/\//g, '\\') + '\\' + exe.split(/[\\/]/).pop();
-  return /\.exe$/i.test(exe) ? exe : '';
+  try { await Neutralino.os.open(UPD.url); $('updtxt').textContent = 'Kurulum tarayıcında iniyor. İnince çalıştır; uygulama yeni sürümle güncellenir, ayarların korunur.'; }
+  catch (e) { $('updtxt').textContent = 'İndirme açılamadı: ' + (e && (e.message || e.code) || e); }
 }
 
-let cfgPath = null, cfgTimer = null, cfgLoaded = false;
-async function cfgDir() { if (!cfgPath) { const d = (await Neutralino.os.getEnv('APPDATA')) + '\\YaziCalismaKagidi'; try { await Neutralino.filesystem.createDirectory(d); } catch (e) {} cfgPath = d + '\\ayarlar.json'; } return cfgPath; }
-function nlSave(j) { clearTimeout(cfgTimer); cfgTimer = setTimeout(async () => { if (!cfgLoaded) return; try { await Neutralino.filesystem.writeFile(await cfgDir(), j); } catch (e) {} }, 400); }
-async function nlLoad() {
-  if (cfgLoaded) return; 
-  try { const j = await Neutralino.filesystem.readFile(await cfgDir()); S = Object.assign(DEF(), JSON.parse(j)); syncInputs(); render(); } catch (e) {}
-  cfgLoaded = true;
-  cleanOld();
-}
+
 if (NL) {
   $('print').hidden = false; document.querySelector('.top p').textContent += ' Sürüm ' + APP_VERSION + '.'; $('pdf').classList.remove('main'); $('pdf').textContent = 'PDF olarak kaydet';
   $('fk').textContent = 'Kesik yazı tipini Word\'e yükle'; $('fn').textContent = 'Noktalı yazı tipini Word\'e yükle'; $('fo').textContent = 'İçi boş yazı tipini Word\'e yükle';
   document.querySelector('.small').textContent = 'Word\'e yükle düğmeleri Windows\'un yazı tipi penceresini açar; orada "Yükle"ye basman yeterli. Harfler MEB TemelYazi\'den (HBY Tasarım) türetildi.';
   $('print').addEventListener('click', () => window.print());
   try { Neutralino.init(); Neutralino.events.on('windowClose', () => Neutralino.app.exit()); } catch (e) {}
-  Neutralino.events.on('ready', nlLoad); setTimeout(nlLoad, 1500);
   $('updbtn').addEventListener('click', doUpdate);
   setTimeout(checkUpdate, 2500);
 }
