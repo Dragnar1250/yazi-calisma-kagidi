@@ -1,0 +1,23 @@
+YAZI ÇALIŞMA KÂĞIDI
+
+1) Kurulum: YaziCalismaKagidi-Kurulum-x.y.z.exe dosyasını çalıştır.
+   Yönetici izni gerekmez. Masaüstüne ve Başlat menüsüne kısayol eklenir.
+   Kaldırmak için: Ayarlar > Uygulamalar > Yazı Çalışma Kâğıdı > Kaldır.
+   Windows "bilgisayarınız korundu" derse: "Ek bilgi" > "Yine de çalıştır".
+
+2) Güncelleme: Uygulama açılırken yeni sürümü kendisi kontrol eder.
+   Yeni sürüm varsa "Şimdi güncelle" düğmesi çıkar; tıklayınca kendini yeniler.
+
+3) Satır türleri: Düz (örnek), Silik (saydam), Kesik, Noktalı, İçi boş, Boş.
+   Silik yazının tonu "Görünüm" bölümünden ayarlanır.
+
+4) Word'de kullanmak için yazı tipleri (Yazi tipleri klasöründe):
+   Uygulamadaki "... Word'e yükle" düğmesine bas, açılan Windows penceresinde "Yükle"ye bas.
+   Ya da .ttf dosyasına çift tıklayıp "Yükle"ye bas.
+   Word açıksa kapatıp yeniden aç. Listede "TemelYazi Kesik", "TemelYazi Noktalı"
+   ve "TemelYazi Kontur" olarak çıkar.
+
+5) "Şeffaf PNG kaydet": arka planı saydam A4 resim (300 dpi); Word'de şablonun üstüne koyabilirsin.
+
+Kaynak ve sürümler: https://github.com/Dragnar1250/yazi-calisma-kagidi
+Harfler MEB TemelYazi'den (HBY Tasarım) türetilmiştir.
