@@ -4,8 +4,8 @@
 resmî TemelYazi yazı tipleri ve kılavuz çizgileriyle. Kâğıdı seç, ayarla, yazdır ya da PDF olarak kaydet.
 
 ## İndir
-- **[Kurulum (.msi)](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/YaziCalismaKagidi-Kurulum-2.1.0.msi)** — yönetici izni gerekmez; masaüstü ve Başlat menüsü kısayolu ekler.
-- **[Kurulumsuz (taşınabilir) zip](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/YaziCalismaKagidi-Tasinabilir-2.1.0.zip)** — klasöre çıkar, `YaziCalismaKagidi.exe`'yi çalıştır.
+- **[Kurulum (.msi)](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/YaziCalismaKagidi-Kurulum-2.1.1.msi)** — yönetici izni gerekmez; masaüstü ve Başlat menüsü kısayolu ekler.
+- **[Kurulumsuz (taşınabilir) zip](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/YaziCalismaKagidi-Tasinabilir-2.1.1.zip)** — klasöre çıkar, `YaziCalismaKagidi.exe`'yi çalıştır.
 
 **Kendi kendine güncellenir:** uygulama açılınca yeni sürümü denetler, uygulama dosyasını (`resources.neu`) indirip
 SHA-256 ile doğrular ve yerine yazar; kurulum indirmek gerekmez (`dist/guncelleme.json`).

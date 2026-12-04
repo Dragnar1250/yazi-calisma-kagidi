@@ -1,12 +1,12 @@
 {
   "applicationId": "tr.yazicalisma.kagit",
-  "version": "2.1.0",
-  "resourcesURL": "https://raw.githubusercontent.com/Dragnar1250/yazi-calisma-kagidi/main/dist/resources-2.1.0.neu",
+  "version": "2.1.1",
+  "resourcesURL": "https://raw.githubusercontent.com/Dragnar1250/yazi-calisma-kagidi/main/dist/resources-2.1.1.neu",
   "data": {
     "size": 2609494,
-    "sha256": "7161b3fa04b9dc405301c1c0cd1343bb1ad4002924ea76f7ca66ba5f6128e6c2",
-    "notes": "Her kâğıda kendi içeriğini yazabilirsin: kelimeler, cümleler, sayılar, işlemler, problemler; başlık ve yönerge de değiştirilebilir.",
-    "setup": "YaziCalismaKagidi-Kurulum-2.1.0.msi",
+    "sha256": "9a2d8d09cdc7b7bb52da5052d5d80ae1d8ba66c8b56fca16fc5f2676409dacc8",
+    "notes": "Güncelleme sonrası yeniden başlatma düzeltildi.",
+    "setup": "YaziCalismaKagidi-Kurulum-2.1.1.msi",
     "needSetup": false
   }
 }
