@@ -1,7 +1,7 @@
 {
-  "version": "2.0.1",
+  "version": "2.0.2",
   "size": 2445824,
-  "sha256": "bb36015bf00bdfe2efe152169426e46130102c1f16d41e75a78f07abfc7c83d9",
-  "notes": "Say ve Yaz kâğıdında nesneler daha büyük.",
-  "setup": "YaziCalismaKagidi-Kurulum-2.0.1.msi"
+  "sha256": "83a188d9895a9f025837daf296905576c27783c7a60336c5e20ca58ca5de3367",
+  "notes": "Güncelleme denetimi daha hızlı ve güvenilir (GitHub önbelleğine takılmaz).",
+  "setup": "YaziCalismaKagidi-Kurulum-2.0.2.msi"
 }

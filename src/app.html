@@ -968,9 +968,12 @@ async function checkUpdate(manual) {
   const say = t => { if (manual) $('msg').textContent = t; };
   try {
     if (manual) say('Güncellemeler denetleniyor…');
-    const r = await fetch(RAW + 'guncelleme.json?t=' + Date.now(), {cache:'no-store'});
-    if (!r.ok) { say('Güncelleme bilgisi alınamadı (HTTP ' + r.status + ').'); return; }
-    const j = JSON.parse(await r.text());
+    // sürüm bilgisi: önce önbelleksiz GitHub API, olmazsa raw (raw birkaç dakika eski kalabilir); en yeni olan alınır
+    let j = null;
+    for (const u of ['https://api.github.com/repos/' + REPO + '/contents/dist/guncelleme.json?ref=main&t=' + Date.now(), RAW + 'guncelleme.json?t=' + Date.now()]) {
+      try { const r = await fetch(u, {cache:'no-store', headers: u.includes('api.github') ? {Accept:'application/vnd.github.raw+json'} : {}}); if (!r.ok) continue; const k = JSON.parse(await r.text()); if (k && k.version && (!j || newer(k.version, j.version))) j = k; } catch (e) {}
+    }
+    if (!j) { say('Güncelleme bilgisi alınamadı; internet bağlantısını kontrol et.'); return; }
     if (!j || j.applicationId !== window.NL_APPID || !j.version || !j.data) { say('Güncelleme bilgisi okunamadı.'); return; }
     if (!newer(j.version, APP_VERSION)) { say('Güncelsin: ' + APP_VERSION + ' en son sürüm.'); return; }
     const d = j.data, notes = String(d.notes || '');

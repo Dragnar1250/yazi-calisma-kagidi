@@ -1,12 +1,12 @@
 {
   "applicationId": "tr.yazicalisma.kagit",
-  "version": "2.0.1",
-  "resourcesURL": "https://raw.githubusercontent.com/Dragnar1250/yazi-calisma-kagidi/main/dist/resources.neu",
+  "version": "2.0.2",
+  "resourcesURL": "https://raw.githubusercontent.com/Dragnar1250/yazi-calisma-kagidi/main/dist/resources-2.0.2.neu",
   "data": {
-    "size": 2592740,
-    "sha256": "2a676734ce5d4aa21a3038bf382f6ee204c4f601ee1301ffdb2ec7e2b2dc9413",
-    "notes": "Say ve Yaz kâğıdında nesneler daha büyük.",
-    "setup": "YaziCalismaKagidi-Kurulum-2.0.1.msi",
+    "size": 2593219,
+    "sha256": "5cb9edd5a819b558399de75b0ddd5154a7d86152cd2d1a10481aaaf762541023",
+    "notes": "Güncelleme denetimi daha hızlı ve güvenilir (GitHub önbelleğine takılmaz).",
+    "setup": "YaziCalismaKagidi-Kurulum-2.0.2.msi",
     "needSetup": false
   }
 }
