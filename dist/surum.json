@@ -1,7 +1,7 @@
 {
-  "version": "2.0.0",
+  "version": "2.0.1",
   "size": 2445824,
-  "sha256": "c5c140e12ab16274e8f7100ac83d2221c2262af117007fa593f766f0aaab882c",
-  "notes": "Alfabet tarzı yeni sürüm: 18 kâğıt türü (ilk okuma yazma ve matematik), MEB'in resmî TemelYazi yazı tipleri, MEB 2024 kılavuz çizgileri; bundan sonra kendi kendine güncellenir.",
-  "setup": "YaziCalismaKagidi-Kurulum-2.0.0.msi"
+  "sha256": "bb36015bf00bdfe2efe152169426e46130102c1f16d41e75a78f07abfc7c83d9",
+  "notes": "Say ve Yaz kâğıdında nesneler daha büyük.",
+  "setup": "YaziCalismaKagidi-Kurulum-2.0.1.msi"
 }

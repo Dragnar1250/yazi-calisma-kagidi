@@ -469,8 +469,8 @@ const WS = [
         const x = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols)), n = ri(R, 1, +o.max), e = pick(R, BANK.obj);
         ops.push(RB(x + 1, top, cw - 4, 38, {r:3, s:'#c9ccd1', lw:0.3}));
         if (o.gos === 'cerceve') { tenFrames(ops, x + 5, top + 5, n, cw - 40); }
-        else { const per = n > 10 ? 7 : 5, rowsN = Math.ceil(n / per), s = Math.min(12, (cw - 40) / per, 32 / rowsN); for (let j = 0; j < n; j++) ops.push(IMG(e, x + 5 + (j % per) * s, top + 3 + Math.floor(j / per) * s, s - 0.8)); }
-        ansBox(ops, x + cw - 28, top + 10, 20, 18); key.push(n);
+        else { const per = n > 10 ? 7 : 5, rowsN = Math.ceil(n / per), s = Math.min(13, (cw - 34) / per, 33 / rowsN); for (let j = 0; j < n; j++) ops.push(IMG(e, x + 5 + (j % per) * s, top + 3 + Math.floor(j / per) * s, s - 0.8)); }
+        ansBox(ops, x + cw - 25, top + 10, 18, 18); key.push(n);
       }
       out.push(ops);
     }

@@ -1,12 +1,12 @@
 {
   "applicationId": "tr.yazicalisma.kagit",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "resourcesURL": "https://raw.githubusercontent.com/Dragnar1250/yazi-calisma-kagidi/main/dist/resources.neu",
   "data": {
     "size": 2592740,
-    "sha256": "d5e78a3a4c5c8249c643ea4b0d20ce54be4bee72e02a8da910faaf3e0765de05",
-    "notes": "Alfabet tarzı yeni sürüm: 18 kâğıt türü (ilk okuma yazma ve matematik), MEB'in resmî TemelYazi yazı tipleri, MEB 2024 kılavuz çizgileri; bundan sonra kendi kendine güncellenir.",
-    "setup": "YaziCalismaKagidi-Kurulum-2.0.0.msi",
-    "needSetup": true
+    "sha256": "2a676734ce5d4aa21a3038bf382f6ee204c4f601ee1301ffdb2ec7e2b2dc9413",
+    "notes": "Say ve Yaz kâğıdında nesneler daha büyük.",
+    "setup": "YaziCalismaKagidi-Kurulum-2.0.1.msi",
+    "needSetup": false
   }
 }
