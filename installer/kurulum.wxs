@@ -27,11 +27,13 @@
               <RemoveFolder Id="RmInstall" On="uninstall"/>
             </Component>
             <Directory Id="FontDir" Name="YaziTipleri">
-              <Component Id="FontFiles" Guid="152003E5-FB83-57F2-98A0-6DB1D816348B">
-                <RegistryValue Root="HKCU" Key="Software\YaziCalismaKagidi" Name="yazitipleri" Type="integer" Value="1" KeyPath="yes"/>
-                <File Id="FKesik" Name="TemelYazi-Kesik.ttf" Source="../files/TemelYazi-Kesik.ttf"/>
-                <File Id="FNokta" Name="TemelYazi-Noktali.ttf" Source="../files/TemelYazi-Noktali.ttf"/>
-                <File Id="FKontur" Name="TemelYazi-Kontur.ttf" Source="../files/TemelYazi-Kontur.ttf"/>
+              <Component Id="FontFiles2" Guid="2FE89939-F896-4306-9E7E-C9ACF583C9B2">
+                <RegistryValue Root="HKCU" Key="Software\YaziCalismaKagidi" Name="yazitipleri2" Type="integer" Value="1" KeyPath="yes"/>
+                <File Id="OKesik" Name="TemelYazi-KesikCizgi.otf" Source="../files/TemelYazi-KesikCizgi.otf"/>
+                <File Id="OKontur" Name="TemelYazi-KesikKontur.otf" Source="../files/TemelYazi-KesikKontur.otf"/>
+                <File Id="OKilavuz" Name="TemelYazi-Kilavuz.otf" Source="../files/TemelYazi-Kilavuz.otf"/>
+                <File Id="ORegular" Name="TemelYazi.otf" Source="../files/TemelYazi.otf"/>
+                <File Id="OBold" Name="TemelYazi-Bold.otf" Source="../files/TemelYazi-Bold.otf"/>
                 <RemoveFolder Id="RmFonts" On="uninstall"/>
               </Component>
             </Directory>
@@ -57,7 +59,7 @@
 
     <Feature Id="Main" Title="Yazi Calisma Kagidi" Level="1">
       <ComponentRef Id="CoreFiles"/>
-      <ComponentRef Id="FontFiles"/>
+      <ComponentRef Id="FontFiles2"/>
       <ComponentRef Id="DeskShortcut"/>
       <ComponentRef Id="MenuShortcut"/>
     </Feature>

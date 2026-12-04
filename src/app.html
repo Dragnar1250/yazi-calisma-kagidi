@@ -4,496 +4,1027 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yazı Çalışma Kâğıdı</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<!--WEBFONTS-->
 <style>
-/* VOICE: sınıf öğretmeninin sakin, düzenli masası; az söz, net düğmeler.
-   IDEA: 1. sınıf kılavuz çizgili defter yaprağı — sarı bant, dört çizgi.
-   PICTURE: canlı A4 kâğıdın kendisi, ekranın yarısından fazlası.
-   COLOUR and TYPE: beyaz kâğıt, mürekkep laciverdi değil koyu grafit, kırmızı kalem vurgusu; Lexend + TemelYazi.
-   LAYOUT: solda ayar sütunu, sağda kâğıt; dar ekranda başlık, kâğıt, ayarlar. */
-:root{color-scheme:light dark;--bg:light-dark(#eef0ea,#16181c);--panel:light-dark(#ffffff,#1f2228);--ink:light-dark(#1d2024,#e9eaec);--mute:light-dark(#5d636b,#a3a8b0);--line:light-dark(#d9dcd3,#353a42);--red:#d8402b;--redink:light-dark(#b3311f,#ff8a73);--field:light-dark(#f7f8f4,#272b32);--band:#fff1a6}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: sınıf öğretmeninin düzenli masası; az söz, net düğmeler.
+   IDEA: solda kâğıt kütüphanesi, ortada ayarlar, sağda canlı A4 sayfalar — Alfabet'in daha ayarlı hali.
+   COLOUR and TYPE: beyaz kâğıt, koyu grafit mürekkep, kırmızı kalem vurgusu; arayüz Lexend, kâğıt MEB TemelYazi. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0ea,#16181c);--panel:light-dark(#ffffff,#1f2228);--ink:light-dark(#1d2024,#e9eaec);--mute:light-dark(#5d636b,#a3a8b0);--line:light-dark(#d9dcd3,#353a42);--red:#d8402b;--redink:light-dark(#b3311f,#ff8a73);--field:light-dark(#f7f8f4,#272b32);--sel:light-dark(#fff3ef,#3a2420)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,'Segoe UI',system-ui,sans-serif;overflow-x:clip}
-h1{font-size:clamp(26px,3.4vw,38px);line-height:1.05;margin:0;text-wrap:balance;font-weight:700}
-.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between;padding:22px max(4vw,16px) 14px}
-.top p{margin:4px 0 0;color:var(--mute);font-size:15px;max-width:60ch}
-.wrap{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:22px;padding:0 max(4vw,16px) 40px;align-items:start}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 16px 16px}
-details{border-bottom:1px solid var(--line);padding:10px 0}details:last-of-type{border-bottom:0}
-summary{font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center;list-style:none;font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Lexend,'Segoe UI',system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(22px,2.6vw,30px);line-height:1.1;margin:0;font-weight:700}
+h2{font-size:20px;margin:4px 0 2px;line-height:1.2}
+.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:end;justify-content:space-between;padding:16px max(2vw,14px) 10px}
+.top p{margin:3px 0 0;color:var(--mute);font-size:14px}
+.app{display:grid;grid-template-columns:250px minmax(300px,380px) minmax(0,1fr);gap:16px;padding:0 max(2vw,14px) 30px;align-items:start}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.lib{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;padding:12px}
+.lib input{margin-bottom:8px}
+.cats{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.cats button{flex:1 1 auto;min-height:34px;padding:4px 8px;font-size:13px}.cats button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.list{display:flex;flex-direction:column;gap:5px}
+.it{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;text-align:left;min-height:0;padding:8px 9px;border-radius:10px;background:transparent;border:1px solid transparent}
+.it:hover{background:var(--field)}.it[aria-current=true]{background:var(--sel);border-color:var(--red)}
+.it .ic{font-size:22px;line-height:1.2;font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif}.it b{display:block;font-size:14px;font-weight:600;line-height:1.25}.it small{display:block;color:var(--mute);font-size:12px;line-height:1.3;margin-top:2px}
+.it .tag{font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--redink);font-weight:700}
+details{border-top:1px solid var(--line);padding:8px 0}
+summary{font-weight:700;cursor:pointer;min-height:34px;display:flex;align-items:center;list-style:none}
 summary::after{content:"+";margin-left:auto;color:var(--mute);font-weight:400}details[open]>summary::after{content:"−"}
-label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
-input[type=text],textarea,select{width:100%;font:16px Lexend,system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:9px;padding:9px 11px;min-height:44px}
-textarea{min-height:86px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mute);margin:9px 0 3px}
+input[type=text],input[type=number],input[type=search],textarea,select{width:100%;font:15px Lexend,'Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:42px}
+textarea{min-height:80px;resize:vertical}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:40px;margin:2px 0}
-.chk input{width:22px;height:22px;accent-color:var(--red)}
-button{font:500 15px Lexend,system-ui,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:8px 14px;cursor:pointer}
-button.main{background:var(--red);border-color:var(--red);color:#fff;font-weight:700;font-size:16px}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:14px;min-height:38px;margin:2px 0}
+.chk input{width:21px;height:21px;accent-color:var(--red);flex:none}
+button{font:500 14px Lexend,'Segoe UI',system-ui,sans-serif;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:7px 12px;cursor:pointer}
+button.main{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
 button:disabled{opacity:.5;cursor:default}
-.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;min-width:64px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
-.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:44px;height:44px;padding:0;border-radius:50%}.sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:5px}.seg button{flex:1 1 auto;min-width:54px;padding:6px 8px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:40px;height:40px;min-height:0;padding:0;border-radius:50%}.sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.hint{font-size:12.5px;color:var(--mute);margin:6px 0 0}
+.msg{font-size:13.5px;margin:8px 0 0;color:var(--redink);min-height:1.2em}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.acts .wide{grid-column:1/-1}
 .rows{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-.r{display:grid;grid-template-columns:22px 88px minmax(0,1fr) 64px 44px;gap:6px;align-items:center}
-.r .rn{padding:6px 4px}.r .kb{width:44px;min-height:40px;padding:0;font-weight:700}.r .kb[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
-.r span{font-size:13px;color:var(--mute);text-align:right}
-.r select,.r input{min-height:40px;padding:6px 8px;font-size:15px}
-.r .rep{width:44px;min-height:40px;padding:0;font-size:18px}.r .rep[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.r{display:grid;grid-template-columns:20px 84px minmax(0,1fr) 58px 40px;gap:5px;align-items:center}
+.r .kb{width:40px;min-height:38px;padding:0;font-weight:700}.r .kb[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.r span{font-size:12px;color:var(--mute);text-align:right}
+.r select,.r input{min-height:38px;padding:5px 6px;font-size:14px}
 .r.warn input{border-color:var(--red)}
-.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
-.msg{font-size:14px;margin:10px 0 0;color:var(--redink);min-height:1.2em}
-.stage{position:sticky;top:14px}
-.paper{background:#fff;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.12),0 12px 34px rgba(30,35,20,.16);aspect-ratio:210/297;width:100%;max-width:760px;margin:0 auto}
+.stage{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;padding:12px;background:light-dark(#e3e6de,#101215);border-radius:14px}
+.zoom{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-bottom:8px;font-size:13px;color:var(--mute)}.zoom button{min-height:32px;padding:2px 10px}
+.pages{display:flex;flex-direction:column;gap:14px;align-items:center}
+.paper{background:#fff;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.12),0 10px 28px rgba(30,35,20,.16);aspect-ratio:210/297;width:100%}
 .paper svg{display:block;width:100%;height:100%}
-.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px auto 0;max-width:760px}
-.acts button{flex:1 1 180px}
-.small{font-size:13px;color:var(--mute);text-align:center;margin:10px auto 0;max-width:640px}
-.upd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;max-width:760px;margin:14px auto 0;padding:12px 14px;border:2px solid var(--red);border-radius:12px;background:var(--panel)}.upd[hidden]{display:none}.upd span{font-weight:500;color:var(--ink)}
-@media print{@page{size:A4;margin:0}html,body{background:#fff!important;margin:0}.top,.panel,.acts,.small,.msg{display:none!important}.wrap{display:block;padding:0}.stage{position:static}.paper{box-shadow:none;border-radius:0;width:210mm;height:296.5mm;max-width:none;aspect-ratio:auto;margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
-@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{position:static;order:-1}}
-@media(max-width:420px){.r{grid-template-columns:18px 74px minmax(0,1fr) 58px 40px}.row2{grid-template-columns:minmax(0,1fr)}}
+.pno{font-size:12px;color:var(--mute);margin:-8px 0 0}
+.upd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:10px 0 0;padding:10px 12px;border:2px solid var(--red);border-radius:12px}.upd[hidden]{display:none}
+#printer{display:none}
+@media print{@page{size:A4;margin:0}html,body{background:#fff!important;margin:0}body>*:not(#printer){display:none!important}#printer{display:block}#printer .pp{width:210mm;height:296.6mm;page-break-after:always;break-after:page;overflow:hidden}#printer .pp:last-child{page-break-after:auto;break-after:auto}#printer svg{width:100%;height:100%;display:block}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media(max-width:1180px){.app{grid-template-columns:minmax(280px,360px) minmax(0,1fr)}.lib{grid-column:1/-1;position:static;max-height:none}.list{flex-direction:row;overflow-x:auto;padding-bottom:4px}.it{flex:0 0 210px}}
+@media(max-width:800px){.app{grid-template-columns:minmax(0,1fr)}.stage{position:static;max-height:none;order:-1}.lib{order:-2}}
+@media(max-width:420px){.r{grid-template-columns:16px 70px minmax(0,1fr) 54px 38px}.row2{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div><h1>Yazı çalışma kâğıdı</h1>
-  <p>Kelimeyi yaz, kâğıt hazır: MEB TemelYazi ile düz örnek, kesik ya da noktalı izleme satırları ve sarı kılavuz bant.</p></div>
+  <div><h1>Yazı Çalışma Kâğıdı</h1>
+  <p id="sub">1. sınıf çalışma kâğıtları — MEB 2024 TemelYazi, kılavuz çizgili A4. Seç, ayarla, yazdır.</p></div>
 </header>
-<main class="wrap">
-  <section class="panel" aria-label="Ayarlar">
-    <details open><summary>Hızlı doldur</summary>
-      <label for="qtext">Kelimeler / harfler (her satıra bir tane)</label>
-      <textarea id="qtext" spellcheck="false"></textarea>
-      <label for="qpreset">Sayfa düzeni</label>
-      <select id="qpreset">
-        <option value="yarim">Yarısı yazılı, yarısı boş</option>
-        <option value="tam">Tamamı yazılı (örnek + izleme)</option>
-        <option value="dongu">Her kelime: örnek, izleme, boş satır</option>
-        <option value="izle">Sadece izleme satırları</option>
-      </select>
-      <label>İzleme yazısı</label>
-      <div class="seg" id="qtrace"><button data-v="kesik">Kesik</button><button data-v="nokta">Noktalı</button><button data-v="kontur">İçi boş</button><button data-v="silik">Silik</button></div>
-      <label class="chk"><input type="checkbox" id="qrep"> Kısa kelimeleri satır boyunca tekrarla</label>
-      <div class="row2">
-        <div><label for="qn">Satırda kaç tekrar</label><select id="qn"><option value="0">Sığdığı kadar</option><option value="1">1 (tekrarsız)</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="10">10</option></select></div>
-        <div><label class="chk" style="margin-top:30px"><input type="checkbox" id="qk"> Tekrarlar kademeli</label></div>
-      </div>
-      <button class="main" id="apply" style="width:100%;margin-top:6px">Satırlara uygula</button>
-      <p class="hint">Uygulayınca aşağıdaki satır listesi baştan oluşur; sonra her satırı tek tek değiştirebilirsin.</p>
-    </details>
-    <details open><summary>Okul, sınıf, öğretmen</summary>
+<main class="app">
+  <nav class="box lib" aria-label="Çalışma kâğıtları">
+    <input type="search" id="q" placeholder="Konu, harf ya da etkinlik ara" aria-label="Kâğıt ara">
+    <div class="cats" id="cats"></div>
+    <div class="list" id="list"></div>
+  </nav>
+  <section class="box" aria-label="Ayarlar">
+    <div class="it" style="padding:0;border:0;background:none"><span class="ic" id="wsic"></span><div><span class="tag" id="wscat"></span><h2 id="wst"></h2><small id="wsd" style="font-size:13px"></small></div></div>
+    <div id="opts"></div>
+    <div id="yazipanel" hidden>
+      <details open><summary>Hızlı doldur</summary>
+        <label for="qtext">Kelimeler / harfler (her satıra bir tane)</label>
+        <textarea id="qtext" spellcheck="false"></textarea>
+        <label for="qpreset">Sayfa düzeni</label>
+        <select id="qpreset"><option value="yarim">Yarısı yazılı, yarısı boş</option><option value="tam">Tamamı yazılı (örnek + izleme)</option><option value="dongu">Her kelime: örnek, izleme, boş satır</option><option value="izle">Sadece izleme satırları</option></select>
+        <label>İzleme yazısı</label>
+        <div class="seg" id="qtrace"><button data-v="kesik">Kesik</button><button data-v="kontur">İçi boş</button><button data-v="silik">Silik</button><button data-v="kilavuz">Oklu</button></div>
+        <label class="chk"><input type="checkbox" id="qrep"> Kısa kelimeleri satır boyunca tekrarla</label>
+        <div class="row2"><div><label for="qn">Satırda kaç tekrar</label><select id="qn"><option value="0">Sığdığı kadar</option><option value="1">1 (tekrarsız)</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="10">10</option></select></div>
+        <div><label class="chk" style="margin-top:28px"><input type="checkbox" id="qk"> Tekrarlar kademeli</label></div></div>
+        <button class="main" id="apply" style="width:100%;margin-top:6px">Satırlara uygula</button>
+      </details>
+      <details open><summary>Satırlar</summary>
+        <label>Satır büyüklüğü</label>
+        <div class="seg" id="ysize"><button data-v="4">Çok küçük</button><button data-v="5">Küçük</button><button data-v="6.5">Orta</button><button data-v="8">Büyük</button></div>
+        <p class="hint" id="sizeinfo"></p>
+        <div class="rows" id="rows"></div>
+        <label class="chk"><input type="checkbox" id="replink"> Tekrar sayısını ve K'yı bir satırda değiştirince tüm satırlara uygula</label>
+        <p class="hint">Sağdaki kutu: satırda kaç kez yazılsın (Oto = satır dolana kadar); sayı seçersen gerisi öğrenciye boş kalır. <b>K</b>: tekrarlar kademeli değişir. Kırmızı kenarlı satır sığmıyor.</p>
+        <label>Kademe nasıl olsun (K açık satırlarda)</label>
+        <div class="seg" id="kmode"><button data-v="tur">Tür değişsin</button><button data-v="sol">Solsun</button></div>
+        <div class="row2"><div><label for="kseq">Tür sırası</label><select id="kseq"><option value="a">Düz → Silik → Kesik → İçi boş</option><option value="b">Düz → Kesik → İçi boş</option><option value="c">Oklu → Kesik → Silik</option><option value="d">Düz → İçi boş → Kesik</option><option value="e">Silik → Kesik → İçi boş</option></select></div>
+        <div><label for="kend">Sıra bitince</label><select id="kend"><option value="bos">Kalanlar boş</option><option value="son">Son türle devam</option></select></div></div>
+        <label>Yazı hizası</label>
+        <div class="seg" id="align"><button data-v="sol">Sola</button><button data-v="orta">Ortaya</button></div>
+      </details>
+    </div>
+    <details><summary>Okul, sınıf, öğretmen</summary>
       <label for="school">Okul adı (üstte)</label><input type="text" id="school" autocomplete="off">
-      <div class="row2">
-        <div><label for="cls">Sınıf</label><input type="text" id="cls" autocomplete="off"></div>
-        <div><label for="title">Başlık (isteğe bağlı)</label><input type="text" id="title" autocomplete="off"></div>
-      </div>
-      <div class="row2">
-        <div><label for="tlabel">Alttaki unvan</label><input type="text" id="tlabel" autocomplete="off"></div>
-        <div><label for="teacher">Öğretmen adı (altta)</label><input type="text" id="teacher" autocomplete="off"></div>
-      </div>
+      <div class="row2"><div><label for="cls">Sınıf</label><input type="text" id="cls" autocomplete="off"></div><div><label for="title">Başlık (isteğe bağlı)</label><input type="text" id="title" autocomplete="off"></div></div>
+      <div class="row2"><div><label for="tlabel">Alttaki unvan</label><input type="text" id="tlabel" autocomplete="off"></div><div><label for="teacher">Öğretmen adı (altta)</label><input type="text" id="teacher" autocomplete="off"></div></div>
       <label class="chk"><input type="checkbox" id="showName"> Öğrenci adı soyadı çizgisi</label>
       <label class="chk"><input type="checkbox" id="showDate"> Tarih çizgisi</label>
-    </details>
-    <details open><summary>Satırlar</summary>
-      <label>Satır büyüklüğü</label>
-      <div class="seg" id="size"><button data-v="4">Çok küçük</button><button data-v="5">Küçük</button><button data-v="6.5">Orta</button><button data-v="8">Büyük</button></div>
-      <p class="hint" id="sizeinfo"></p>
-      <div class="rows" id="rows"></div>
-      <label class="chk"><input type="checkbox" id="replink"> Tekrar sayısını ve K'yı bir satırda değiştirince tüm satırlara uygula</label>
-      <p class="hint">Sağdaki kutu: satırda kaç kez yazılsın (Oto = satır dolana kadar). Sayı seçersen o kadar yazılır, satırın gerisi öğrencinin kendi yazması için boş kalır. <b>K</b>: o satırda tekrarlar kademeli değişir. Kırmızı kenarlı satır sığmıyor demek.</p>
-      <label>Kademe nasıl olsun (K açık satırlarda)</label>
-      <div class="seg" id="kmode"><button data-v="tur">Tür değişsin</button><button data-v="sol">Solsun</button></div>
-      <div class="row2">
-        <div><label for="kseq">Tür sırası</label><select id="kseq">
-          <option value="a">Düz → Silik → Kesik → Noktalı</option>
-          <option value="b">Düz → Kesik → Noktalı</option>
-          <option value="c">Düz → Silik → İçi boş → Kesik</option>
-          <option value="d">Düz → İçi boş → Noktalı</option>
-          <option value="e">Silik → Kesik → Noktalı</option></select></div>
-        <div><label for="kend">Sıra bitince</label><select id="kend"><option value="bos">Kalanlar boş</option><option value="son">Son türle devam</option></select></div>
-      </div>
+      <label class="chk"><input type="checkbox" id="showHead"> Kâğıdın adı ve yönergesi</label>
     </details>
     <details><summary>Görünüm</summary>
+      <label>Kılavuz çizgiler</label>
+      <div class="seg" id="guide"><button data-v="meb">MEB 2024 (3 çizgi)</button><button data-v="dort">4 çizgi (alt çizgili)</button></div>
       <label>Bant rengi</label>
       <div class="sw" id="band"></div>
+      <label>Baskı</label>
+      <div class="seg" id="mode"><button data-v="renkli">Renkli</button><button data-v="sb">Siyah-beyaz</button></div>
       <label>Silik yazının tonu</label>
       <div class="seg" id="fade"><button data-v="0.22">Çok açık</button><button data-v="0.35">Açık</button><button data-v="0.5">Orta</button></div>
-      <label>Kesik / noktalı / içi boş yazının rengi</label>
+      <label>Kesik / içi boş yazının rengi</label>
       <div class="seg" id="ink"><button data-v="siyah">Siyah</button><button data-v="gri">Gri</button></div>
-      <label>Yazı hizası</label>
-      <div class="seg" id="align"><button data-v="sol">Sola</button><button data-v="orta">Ortaya</button></div>
       <label class="chk"><input type="checkbox" id="frame"> Yuvarlak köşeli çerçeve</label>
-      <label class="chk"><input type="checkbox" id="lowline"> Alt çizgi (g, ğ, y kuyrukları için)</label>
-      <button id="reset" style="width:100%;margin-top:8px">Her şeyi sıfırla</button>
+      <button id="reset" style="width:100%;margin-top:8px">Bu kâğıdın ayarlarını sıfırla</button>
     </details>
+    <div class="acts">
+      <button class="main wide" id="print" hidden>Yazdır</button>
+      <button class="main" id="pdf">PDF indir</button>
+      <button id="png">PNG kaydet</button>
+      <button class="wide" id="again">Yeni örnek oluştur</button>
+    </div>
+    <details><summary>Word için yazı tipleri</summary>
+      <p class="hint" id="fhint">MEB'in resmî TemelYazi yazı tipleri. Word'de kullanmak için indirip dosyaya çift tıkla, "Yükle"ye bas.</p>
+      <div class="acts" style="margin-top:6px">
+        <button data-font="kesik">Kesik Çizgi</button><button data-font="kontur">Kesik Kontur</button>
+        <button data-font="kilavuz">Kılavuz (oklu)</button><button data-font="ince">TemelYazi</button>
+        <button data-font="duz" class="wide">TemelYazi Bold</button>
+      </div>
+    </details>
+    <div class="acts" style="margin-top:6px"><button class="wide" id="chk" hidden>Güncellemeleri denetle</button></div>
+    <div class="upd" id="upd" hidden><span id="updtxt"></span><button class="main" id="updbtn"></button></div>
+    <p class="msg" id="msg" role="status"></p>
   </section>
   <section class="stage" aria-label="Önizleme">
-    <div class="paper" id="paper"></div>
-    <div class="acts">
-      <button class="main" id="print" hidden>Yazdır</button>
-      <button class="main" id="pdf">PDF indir (yazdırmaya hazır A4)</button>
-      <button id="png">Şeffaf PNG kaydet</button>
-      <button id="fk">Kesik yazı tipi (.ttf)</button>
-      <button id="chk" hidden>Güncellemeleri denetle</button>
-      <button id="fn">Noktalı yazı tipi (.ttf)</button>
-      <button id="fo">İçi boş yazı tipi (.ttf)</button>
-    </div>
-    <div class="upd" id="upd" hidden><span id="updtxt"></span><button class="main" id="updbtn">Yeni sürümü indir</button></div>
-    <p class="msg" id="msg" role="status"></p>
-    <p class="small">Yazı tiplerini Word'de kullanmak için .ttf dosyasına çift tıklayıp "Yükle"ye bas; Word'de "TemelYazi Kesik", "TemelYazi Noktalı" ve "TemelYazi Kontur" olarak çıkar. Harfler MEB TemelYazi'den (HBY Tasarım) türetildi.</p>
+    <div class="zoom"><span id="pcount"></span><button id="zm" aria-label="Küçült">−</button><span id="zv">100%</span><button id="zp" aria-label="Büyüt">+</button></div>
+    <div class="pages" id="pages"></div>
   </section>
 </main>
+<div id="printer"></div>
 __SCRIPTS__
 <script>
 {
-const F64 = {duz:"__DUZ__", kesik:"__KESIK__", nokta:"__NOKTA__", kontur:"__KONTUR__", ince:"__INCE__"};
+/* ================= veri ================= */
+const F64 = __FONTS__;
 const WID = __WIDTHS__;
-const FAM = {duz:'TYDuz', kesik:'TYKesik', nokta:'TYNokta', kontur:'TYKontur', ince:'TYInce'};
-const FILE = {duz:'TemelYazi-Duz.ttf', kesik:'TemelYazi-Kesik.ttf', nokta:'TemelYazi-Noktali.ttf', kontur:'TemelYazi-Kontur.ttf', ince:'TemelYazi-Ince.ttf'};
-const BANDS = [['sari','#fff1a6','Sarı'],['mavi','#d4e6ff','Mavi'],['pembe','#ffd8e5','Pembe'],['yesil','#dbf2d3','Yeşil'],['yok','#ffffff','Bantsız (siyah-beyaz baskı)']];
+const EMO = __EMOJI__;
+const BANK = __BANK__;
+const APP_VERSION = '__VERSION__', REPO = 'Dragnar1250/yazi-calisma-kagidi';
+const FAM = {duz:'TYBold', ince:'TYRegular', kesik:'TYKesik', kontur:'TYKontur', kilavuz:'TYKilavuz'};
+const FILE = {duz:'TemelYazi-Bold.ttf', ince:'TemelYazi-Regular.ttf', kesik:'TemelYazi-KesikCizgi.ttf', kontur:'TemelYazi-KesikKontur.ttf', kilavuz:'TemelYazi-Kilavuz.ttf'};
+const OTF = {duz:'TemelYazi-Bold.otf', ince:'TemelYazi.otf', kesik:'TemelYazi-KesikCizgi.otf', kontur:'TemelYazi-KesikKontur.otf', kilavuz:'TemelYazi-Kilavuz.otf'};
+const BANDS = [['sari','#fff1a6','Sarı'],['mavi','#e3eeff','Mavi'],['pembe','#ffdce8','Pembe'],['yesil','#dcf3d4','Yeşil'],['yok','#ffffff','Bantsız']];
+const LETTERS = ['a','n','e','t','i','l','o','k','u','r','ı','m','ü','s','ö','y','d','z','ç','b','g','c','ş','p','h','v','ğ','f','j'];
+const GROUP = l => l === '' ? 0 : [6,12,18,23,29].findIndex(n => LETTERS.indexOf(l) < n) + 1;
+const UP = s => s.toLocaleUpperCase('tr'), LO = s => s.toLocaleLowerCase('tr');
 const $ = id => document.getElementById(id);
 const b64buf = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 for (const k in F64) { try { document.fonts.add(new FontFace(FAM[k], b64buf(F64[k]).buffer)); } catch (e) {} }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean = s => [...String(s)].filter(c => c === ' ' || WID.duz[c] != null).join('');
+const tw = (s, em, f) => { const w = WID[f] || WID.duz; let a = 0; for (const c of s) a += (w[c] ?? WID.duz[c] ?? 500); return a / 1000 * em; };
+const EMZ = z => z / 0.352;                       // x-yüksekliği z mm olan yazının punto karşılığı (mm)
+const okLetters = (word, set) => [...LO(word)].every(c => !/[a-zçğıöşü]/.test(c) || set.has(c));
+const learned = son => new Set(LETTERS.slice(0, LETTERS.indexOf(son) + 1));
+// görseller: emoji -> blob url (önizleme), Image (PNG), PNG dataURL (PDF)
+const EURL = {}, EIMG = {}, ERAS = {};
+for (const e in EMO) { try { EURL[e] = URL.createObjectURL(new Blob([EMO[e]], {type:'image/svg+xml'})); } catch (x) { EURL[e] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(EMO[e]); } }
+const loadImg = e => EIMG[e] || (EIMG[e] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = EURL[e]; }));
+async function rasterize(list, gray) {
+  for (const e of list) {
+    const key = e + (gray ? '|g' : ''); if (ERAS[key]) continue;
+    const im = await loadImg(e); if (!im) continue;
+    const c = document.createElement('canvas'); c.width = c.height = 320; const x = c.getContext('2d');
+    if (gray) x.filter = 'grayscale(1)';
+    x.drawImage(im, 0, 0, 320, 320); ERAS[key] = c.toDataURL('image/png');
+  }
+}
+// tohumlu rastgele (aynı ayarla aynı kâğıt; "Yeni örnek" tohumu değiştirir)
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const ri = (R, a, b) => a + Math.floor(R() * (b - a + 1));
+const shuf = (R, arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (R, arr) => arr[Math.floor(R() * arr.length)];
 
-const DEF = () => ({ qtext:'Tane\nAnne ana an', qpreset:'yarim', qtrace:'kesik', qrep:true,
-  school:'Atatürk İlkokulu', cls:'1-A', title:'', tlabel:'Sınıf Öğretmeni', teacher:'Ayşe Yılmaz', showName:true, showDate:true,
-  size:'6.5', band:'sari', ink:'siyah', fade:'0.35', qn:'0', qk:false, replink:true, kmode:'tur', kseq:'a', kend:'bos', align:'sol', frame:true, lowline:true, rows:[] });
+/* ================= ayarlar ================= */
+const DEF_C = () => ({school:'Atatürk İlkokulu', cls:'1-A', title:'', tlabel:'Sınıf Öğretmeni', teacher:'Ayşe Yılmaz', showName:true, showDate:true, showHead:true,
+  frame:true, band:'sari', guide:'meb', mode:'renkli', fade:'0.35', ink:'gri'});
+const DEF_Y = () => ({qtext:'Tane\nAnne ana an', qpreset:'yarim', qtrace:'kesik', qrep:true, size:'6.5', qn:'0', qk:false, replink:true, kmode:'tur', kseq:'a', kend:'bos', align:'sol', rows:[]});
 let S;
-try { S = Object.assign(DEF(), JSON.parse(localStorage.getItem('yck1') || '{}')); } catch (e) { S = DEF(); }
-// eski sürümlerden gelen ayarları yeni seçeneklere taşı (Çok büyük kalktı; silik artık ince çizgi, tonlar biraz koyu)
-function migrate() { if (S.size === '10') S.size = '8'; const fm = {'0.16':'0.22','0.26':'0.35','0.4':'0.5'}; if (fm[S.fade]) S.fade = fm[S.fade]; if (S.replink == null) S.replink = true; }
-migrate();
+function migrate(old) {
+  // 1.x ayarları (tek kâğıt) -> 2.x (ortak + kâğıt başına)
+  if (!old || typeof old !== 'object') old = {};
+  if (old.v === 2) { const s = old; s.c = Object.assign(DEF_C(), s.c || {}); s.ws = s.ws || {}; s.seed = s.seed || {}; s.ws.yazi = Object.assign(DEF_Y(), s.ws.yazi || {}); fixY(s.ws.yazi); if (!WS.find(w => w.id === s.sel)) s.sel = 'harf'; return s; }
+  const s = {v:2, sel: old.rows && old.rows.length ? 'yazi' : 'harf', c:DEF_C(), ws:{}, seed:{}, zoom:100};
+  for (const k of Object.keys(DEF_C())) if (old[k] != null) s.c[k] = old[k];
+  s.c.guide = 'meb';   // MEB 2024 üç çizgili kılavuz
+  if (!BANDS.find(b => b[0] === s.c.band)) s.c.band = 'sari';
+  const y = DEF_Y(); for (const k of Object.keys(y)) if (old[k] != null) y[k] = old[k];
+  s.ws.yazi = y; fixY(y); return s;
+}
+function fixY(y) {
+  if (y.size === '10') y.size = '8';
+  const fm = {'0.16':'0.22','0.26':'0.35','0.4':'0.5'};
+  if (y.qtrace === 'nokta') y.qtrace = 'kesik';
+  for (const r of y.rows || []) { if (r.s === 'nokta') r.s = 'kesik'; }
+}
+const OPTS = id => { const w = WS.find(x => x.id === id), o = S.ws[id] = Object.assign({}, w.def || {}, S.ws[id] || {}); return o; };
 const NL = !!window.NL_OS;
 let nlReady = false, nlTimer = null;
 const save = () => {
   const j = JSON.stringify(S);
-  try { localStorage.setItem('yck1', j); } catch (e) {}
-  // masaüstü: ayarlar uygulama klasöründeki dosyada; kayıtlı ayarlar okunmadan önce yazma (varsayılanlar ezmesin)
+  try { localStorage.setItem('yck2', j); } catch (e) {}
   if (NL && nlReady) { clearTimeout(nlTimer); nlTimer = setTimeout(() => { try { Neutralino.storage.setData('ayarlar', JSON.stringify(S)).catch(() => {}); } catch (e) {} }, 300); }
 };
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const clean = s => [...String(s)].filter(c => c === ' ' || WID[c] != null).join('');
-const tw = (s, em) => [...s].reduce((a, c) => a + (WID[c] ?? 500), 0) / 1000 * em;
 
-/* ---------- geometri (mm) ---------- */
-function layout() {
-  const M = 10, P = S.frame ? 6 : 2, X0 = M + P, X1 = 210 - M - P, z = +S.size, em = z / 0.352;
-  const ops = [];
-  if (S.frame) ops.push({t:'rrect', x:M, y:M, w:210 - 2*M, h:297 - 2*M, r:6, c:'#8a8f96', lw:0.6});
+/* ================= çizim yardımcıları (mm, A4) ================= */
+const T = (s, x, y, em, f, c, a) => { f = f || 'duz'; if (a === 'c') x -= tw(s, em, f) / 2; else if (a === 'r') x -= tw(s, em, f); return {t:'text', s, x, y, em, f, c: c || '#111'}; };
+const L = (x1, y1, x2, y2, c, lw, dash) => ({t:'line', x1, y1, x2, y2, c, lw, dash});
+const RB = (x, y, w, h, o) => Object.assign({t:'rect', x, y, w, h}, o);
+const IMG = (e, x, y, w, h) => ({t:'img', e, x, y, w, h: h || w});
+const fitEm = (s, em, w, f) => { const t = tw(s, em, f); return t > w ? em * w / t : em; };
+const ink = () => S.c.ink === 'siyah' ? '#111' : '#7b8087';
+const bandCol = () => S.c.mode === 'sb' ? (S.c.band === 'yok' ? null : '#efefef') : ((BANDS.find(b => b[0] === S.c.band) || BANDS[0])[0] === 'yok' ? null : (BANDS.find(b => b[0] === S.c.band) || BANDS[0])[1]);
+const COL = c => S.c.mode === 'sb' ? '#444' : c;
+function look(st, alpha) {
+  if (st === 'silik') return {f:'ince', c:'#111', a: +S.c.fade * (alpha ?? 1)};
+  if (st === 'kesik' || st === 'kontur') return {f: st, c: ink(), a: alpha ?? 1};
+  return {f: st === 'kilavuz' ? 'kilavuz' : 'duz', c:'#111', a: alpha ?? 1};
+}
+const styled = (s, x, base, em, st, alpha) => { const k = look(st, alpha); const o = T(s, x, base, em, k.f, k.c); if (k.a < 1) o.a = Math.round(k.a * 1000) / 1000; return o; };
+// kılavuz satır: üst çizgi, orta (MEB 2024: kesik), taban; bant orta ile taban arası
+function guide(ops, x0, x1, base, z) {
+  const top = base - 2*z, mid = base - z, b = bandCol();
+  if (b) ops.push(RB(x0, mid, x1 - x0, z, {f:b}));
+  ops.push(L(x0, top, x1, top, '#7d838a', 0.3));
+  ops.push(S.c.guide === 'meb' ? L(x0, mid, x1, mid, '#8b9198', 0.25, [1.1, 0.9]) : L(x0, mid, x1, mid, '#9aa0a7', 0.25));
+  ops.push(L(x0, base, x1, base, '#4f555c', 0.4));
+  if (S.c.guide === 'dort') ops.push(L(x0, base + z, x1, base + z, '#b9bdc2', 0.2));
+}
+// sayfa iskeleti: okul, başlık, ad/sınıf/tarih, kâğıt adı ve yönerge, altta öğretmen
+function page(head, sub) {
+  const C = S.c, M = 10, P = C.frame ? 6 : 2, X0 = M + P, X1 = 210 - M - P, ops = [];
+  if (C.frame) ops.push(RB(M, M, 210 - 2*M, 297 - 2*M, {r:6, s:'#8a8f96', lw:0.6}));
   let y = M + P + 6;
   const hEm = 6.2, sEm = 4.6;
-  const school = clean(S.school).trim(), title = clean(S.title).trim();
-  if (school) { ops.push(txt(school, 105, y + 2, fit(school, hEm, X1 - X0), 'duz', '#111', 'c')); y += 8.5; }
-  if (title) { ops.push(txt(title, 105, y + 1.5, fit(title, sEm + 0.6, X1 - X0), 'duz', '#111', 'c')); y += 7.5; }
+  const school = clean(C.school).trim(), title = clean(C.title).trim();
+  if (school) { ops.push(T(school, 105, y + 2, fitEm(school, hEm, X1 - X0), 'duz', '#111', 'c')); y += 8.5; }
+  if (title) { ops.push(T(title, 105, y + 1.5, fitEm(title, sEm + 0.6, X1 - X0), 'duz', '#111', 'c')); y += 7.5; }
   const info = [];
-  if (S.showName) info.push(['Adı Soyadı:', 64]);
-  if (clean(S.cls).trim()) info.push(['Sınıf: ' + clean(S.cls).trim(), 0]);
-  if (S.showDate) info.push(['Tarih:', 26]);
+  if (C.showName) info.push(['Adı Soyadı:', 64]);
+  if (clean(C.cls).trim()) info.push(['Sınıf: ' + clean(C.cls).trim(), 0]);
+  if (C.showDate) info.push(['Tarih:', 26]);
   if (info.length) {
     const tot = X1 - X0, gap = 6;
     const lines = info.reduce((a, [, l]) => a + (l ? l + 1.5 : 0), 0) + gap * (info.length - 1);
-    const tsum = info.reduce((a, [s]) => a + tw(s, 1), 0);
+    const tsum = info.reduce((a, [s]) => a + tw(s, 1, 'duz'), 0);
     const iEm = Math.min(sEm, (tot - lines) / tsum);
-    const need = tsum * iEm + lines;
-    let x = X0; const extra = info.length > 1 ? (tot - need) / (info.length - 1) + gap : 0;
-    info.forEach(([s, l], i) => {
-      ops.push(txt(s, x, y + 2, iEm, 'duz', '#222'));
-      x += tw(s, iEm) + (l ? 1.5 : 0);
-      if (l) { ops.push({t:'line', x1:x, y1:y + 2.4, x2:x + l, y2:y + 2.4, c:'#666', lw:0.25, dash:[0.6, 0.9]}); x += l; }
+    let x = X0; const extra = info.length > 1 ? (tot - (tsum * iEm + lines)) / (info.length - 1) + gap : 0;
+    for (const [s, l] of info) {
+      ops.push(T(s, x, y + 2, iEm, 'duz', '#222')); x += tw(s, iEm, 'duz') + (l ? 1.5 : 0);
+      if (l) { ops.push(L(x, y + 2.4, x + l, y + 2.4, '#666', 0.25, [0.6, 0.9])); x += l; }
       x += extra;
-    });
+    }
     y += 7;
   }
-  if (y > M + P + 6) { ops.push({t:'line', x1:X0, y1:y - 2, x2:X1, y2:y - 2, c:'#c4c7cc', lw:0.3}); y += 2; }
-  const teacher = clean(S.teacher).trim(), tl = clean(S.tlabel).trim();
-  const yb = 297 - M - P - 2.5;
+  if (y > M + P + 6) { ops.push(L(X0, y - 2, X1, y - 2, '#c4c7cc', 0.3)); y += 2; }
+  if (C.showHead && head) {
+    const e = fitEm(head, 5.6, (X1 - X0) * 0.7, 'duz'); ops.push(T(head, X0, y + 3.2, e, 'duz', COL('#b3311f'))); y += 6.5;
+    if (sub) { const e2 = fitEm(sub, 4.2, X1 - X0, 'duz'); ops.push(T(sub, X0, y + 2.2, e2, 'duz', '#333')); y += 6.5; }
+    y += 1;
+  }
+  const teacher = clean(C.teacher).trim(), tl = clean(C.tlabel).trim(), yb = 297 - M - P - 2.5;
   let bottom = yb - 2;
-  if (teacher || tl) { const s = (tl && teacher) ? tl + ': ' + teacher : (tl || teacher); const e2 = fit(s, sEm, X1 - X0); ops.push(txt(s, X1 - tw(s, e2), yb, e2, 'duz', '#222')); bottom = yb - 6.5; }
-  const rowH = 3*z, gmin = Math.max(2.2, 0.38*z);
-  const n = Math.max(1, Math.floor((bottom - y + gmin) / (rowH + gmin)));
-  const g = n > 1 ? (bottom - y - n*rowH) / (n - 1) : 0;
-  const band = (BANDS.find(b => b[0] === S.band) || BANDS[0])[1];
-  const W = X1 - X0 - 4, lx0 = X0, lx1 = X1;
-  const res = [];
-  for (let i = 0; i < n; i++) {
-    const top = y + i*(rowH + g), base = top + 2*z, xl = base - z;
-    if (S.band !== 'yok') ops.push({t:'rect', x:lx0, y:xl, w:lx1 - lx0, h:z, f:band});
-    ops.push({t:'line', x1:lx0, y1:top, x2:lx1, y2:top, c:'#9aa0a7', lw:0.25});
-    ops.push({t:'line', x1:lx0, y1:xl, x2:lx1, y2:xl, c:'#9aa0a7', lw:0.25});
-    ops.push({t:'line', x1:lx0, y1:base, x2:lx1, y2:base, c:'#6b7178', lw:0.35});
-    if (S.lowline) ops.push({t:'line', x1:lx0, y1:base + z, x2:lx1, y2:base + z, c:'#b9bdc2', lw:0.2});
-    const r = S.rows[i] || {s:'bos', t:'', rep:false};
-    const t = clean(r.t);
-    let fits = true;
-    if (r.s !== 'bos' && t.trim()) {
-      const w = tw(t, em);
-      if (w > W) fits = false;
-      const cnt = r.n > 0 ? r.n : (r.rep ? 0 : 1), sep = em*0.35;
-      const fitK = Math.max(0, Math.floor((W + sep) / (w + sep)));
-      const k = cnt === 0 ? fitK : Math.min(cnt, fitK);
-      if (cnt > fitK) fits = false;
-      const SEQ = {a:['duz','silik','kesik','nokta'], b:['duz','kesik','nokta'], c:['duz','silik','kontur','kesik'], d:['duz','kontur','nokta'], e:['silik','kesik','nokta']}[S.kseq] || ['duz','silik','kesik','nokta'];
-      const look = (st, j) => {
-        let a = st === 'silik' ? +S.fade : 1;
-        if (r.k && k > 1 && S.kmode === 'sol') a = Math.max(0.12, a * (1 - 0.85 * j / (k - 1)));
-        const col = st === 'duz' || st === 'silik' || S.ink === 'siyah' ? '#111' : '#8d9196';
-        return {ff: st === 'silik' ? 'ince' : st, col, a: Math.round(a * 1000) / 1000};
-      };
-      const styleAt = j => {
-        if (!(r.k && k > 1 && S.kmode === 'tur')) return r.s;
-        const st = Math.max(0, SEQ.indexOf(r.s)), idx = st + j;
-        return idx < SEQ.length ? SEQ[idx] : (S.kend === 'son' ? SEQ[SEQ.length - 1] : 'bos');
-      };
-      const xs = [];
-      if (cnt === 1 && k === 1) xs.push(S.align === 'orta' ? X0 + 2 + (W - w)/2 : X0 + 2);
-      else if (k >= 1) {
-        // aralık her zaman "sığdığı kadar" düzenindeki gibi; açık sayıda ilk k kopya yazılır, gerisi öğrenciye boş kalır
-        const kk = fitK, s2 = kk > 1 ? Math.min((W - kk*w) / (kk - 1), em*1.2) : 0, total = kk*w + (kk - 1)*s2;
-        const st0 = S.align === 'orta' ? X0 + 2 + (W - total)/2 : X0 + 2;
-        for (let j = 0; j < k; j++) xs.push(st0 + j*(w + s2));
+  if (teacher || tl) { const s = (tl && teacher) ? tl + ': ' + teacher : (tl || teacher); const e2 = fitEm(s, sEm, X1 - X0, 'duz'); ops.push(T(s, X1 - tw(s, e2, 'duz'), yb, e2, 'duz', '#222')); bottom = yb - 6.5; }
+  return {ops, X0, X1, y, bottom};
+}
+// eşit aralıklı satır tabanları: satır yüksekliği h, en az boşluk g
+function rowsFit(y, bottom, h, gmin) { const n = Math.max(1, Math.floor((bottom - y + gmin) / (h + gmin))); const g = n > 1 ? (bottom - y - n*h) / (n - 1) : 0; return {n, at: i => y + i*(h + g), g}; }
+function wrap(s, em, f, w) { const out = []; let cur = ''; for (const word of s.split(' ')) { const t = cur ? cur + ' ' + word : word; if (tw(t, em, f) <= w || !cur) cur = t; else { out.push(cur); cur = word; } } if (cur) out.push(cur); return out; }
+// bir satırı "örnek + iz" ya da yalnız iz ile doldur
+function fillRow(ops, s, x0, x1, base, em, st0, st, maxN) {
+  const w = Math.max(tw(s, em, 'duz'), tw(s, em, look(st).f)), sep = Math.max(em * 0.45, 3), W = x1 - x0;
+  const k = Math.max(1, Math.min(maxN || 99, Math.floor((W + sep) / (w + sep))));
+  const pitch = k > 1 ? Math.min((W - w) / (k - 1), w + em * 1.2) : 0;
+  for (let j = 0; j < k; j++) { const s2 = j === 0 && st0 ? st0 : st; if (s2 === 'bos') continue; ops.push(styled(s, x0 + j * pitch, base, em, s2)); }
+  return k;
+}
+const ansBox = (ops, x, y, w, h) => ops.push(RB(x, y, w, h, {r:1.6, s:'#555', lw:0.35}));
+
+/* ================= kâğıt türleri ================= */
+const LET_OPTS = LETTERS.map(l => [l, l + ' ' + UP(l) + '  ·  ' + GROUP(l) + '. grup']);
+const SON_OPTS = LETTERS.map((l, i) => [l, (i < 28 ? 'a … ' : 'tüm harfler … ') + l + '  (' + GROUP(l) + '. grup)']);
+const Z_OPTS = [['5','Küçük'],['6.5','Orta'],['8','Büyük'],['10','Çok büyük']];
+const IZ_OPTS = [['kesik','Kesik'],['kontur','İçi boş'],['silik','Silik']];
+const PAGES = [['1','1'],['2','2'],['3','3'],['4','4']];
+const NAMES = ['Elif','Ali','Ela','Mert','Zeynep','Can','Defne','Ömer','Ayşe','Yusuf','Ece','Kerem','Nil','Emir'];
+const gen = n => { const v = [...LO(n)].reverse().find(c => 'aeıioöuü'.includes(c)) || 'e', endV = 'aeıioöuü'.includes(LO(n).slice(-1)); const h = {a:'ı',ı:'ı',e:'i',i:'i',o:'u',u:'u',ö:'ü',ü:'ü'}[v]; return n + "'" + (endV ? 'n' : '') + h + 'n'; };
+
+const WS = [
+ {id:'harf', cat:'oy', ic:'✏️', title:'Harf Yazma', desc:'Seçilen harf: oklu örnek, resim ve azalan kesik izler.', head:o => o.h + ' Harfi', sub:() => 'Harfi örneğe bakarak, izleri takip ederek yaz.',
+  def:{h:'a', bicim:'ikisi', z:'8', ornek:'kilavuz', iz:'kesik', azalan:true, resim:true},
+  opts:[{k:'h', l:'Harf', t:'sel', o:LET_OPTS}, {k:'bicim', l:'Harf biçimi', t:'seg', o:[['kucuk','Küçük'],['buyuk','Büyük'],['ikisi','İkisi (2 sayfa)']]},
+        {k:'z', l:'Satır büyüklüğü', t:'seg', o:Z_OPTS}, {k:'ornek', l:'Örnek harf', t:'seg', o:[['kilavuz','Oklu (yazılış yönü)'],['duz','Düz']]},
+        {k:'iz', l:'İz yazısı', t:'seg', o:IZ_OPTS}, {k:'azalan', l:'İzler satır satır azalsın', t:'chk'}, {k:'resim', l:'Resim ve örnek kelime', t:'chk'}],
+  build(o) {
+    const cases = o.bicim === 'ikisi' ? ['k','b'] : [o.bicim === 'buyuk' ? 'b' : 'k'], out = [], word = BANK.letter[o.h];
+    for (const cs of cases) {
+      const ch = cs === 'b' ? UP(o.h) : o.h, P = page(UP(o.h) + ' ' + o.h + ' Harfi', 'Harfi örneğe bakarak, izleri takip ederek yaz.'), ops = P.ops;
+      let y = P.y;
+      if (o.resim) {
+        const bigEm = 26 / 0.7, bx = P.X0 + 4;
+        ops.push(T(UP(o.h), bx, y + 26, bigEm, 'kilavuz')); ops.push(T(o.h, bx + tw(UP(o.h), bigEm, 'kilavuz') + 5, y + 26, bigEm, 'kilavuz'));
+        if (word) { const e = BANK.pics[word]; if (e) ops.push(IMG(e, P.X1 - 70, y, 28)); const we = EMZ(5.2), ws = cs === 'b' ? UP(word) : word; ops.push(T(ws, P.X1 - 38, y + 18, fitEm(ws, we, 36, 'duz'), 'duz')); }
+        y += 34;
       }
-      xs.forEach((x, j) => { const st = styleAt(j); if (st === 'bos') return; const L2 = look(st, j); ops.push(Object.assign(txt(t, x, base, em, L2.ff, L2.col), {a: L2.a})); });
+      const z = +o.z, em = EMZ(z), rf = rowsFit(y + 2*z, P.bottom, 3*z, Math.max(2.2, 0.38*z));
+      const w = Math.max(tw(ch, em, 'duz'), tw(ch, em, 'kesik'), tw(ch, em, 'kilavuz'));
+      const W = P.X1 - P.X0 - 4, k = Math.max(2, Math.floor(W / (w + Math.max(em*0.55, 4)))), pitch = W / k;
+      for (let i = 0; i < rf.n; i++) {
+        const base = rf.at(i); guide(ops, P.X0, P.X1, base, z);
+        const n = i === 0 ? k : (o.azalan ? Math.max(0, k - i + 1) : (i >= rf.n - 2 ? 0 : k));
+        for (let j = 0; j < n; j++) { const st = i === 0 && j === 0 ? (o.ornek === 'kilavuz' ? 'kilavuz' : 'duz') : o.iz; ops.push(styled(ch, P.X0 + 2 + j*pitch + (pitch - w)/2*0, base, em, st)); }
+      }
+      out.push(ops);
+    }
+    return out;
+  }},
+ {id:'hece', cat:'oy', ic:'🔤', title:'Hece ve Kelime Yazma', desc:'Öğrenilen harflerle hece ve kelimeler; örnek, iz ve boş satır.', head:() => 'Hece ve Kelime Yazma', sub:() => 'Örneğe bak, izleri takip et, sonra kendin yaz.',
+  def:{son:'l', tur:'karisik', z:'6.5', iz:'kesik', bos:true, sayfa:'1'},
+  opts:[{k:'son', l:'Öğrenilen son harf', t:'sel', o:SON_OPTS}, {k:'tur', l:'İçerik', t:'seg', o:[['hece','Hece'],['kelime','Kelime'],['karisik','Karışık']]},
+        {k:'z', l:'Satır büyüklüğü', t:'seg', o:Z_OPTS.slice(0,3)}, {k:'iz', l:'İz yazısı', t:'seg', o:IZ_OPTS}, {k:'bos', l:'Her örnekten sonra boş satır', t:'chk'}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}],
+  build(o, R) {
+    const set = learned(o.son), V = [...set].filter(c => 'aeıioöuü'.includes(c)), K = [...set].filter(c => !'aeıioöuü'.includes(c));
+    const hece = []; for (const k of K) for (const v of V) { hece.push(k + v); if (!['am'].includes(v + k)) hece.push(v + k); }
+    const words = BANK.words.filter(w => okLetters(w, set));
+    let pool = o.tur === 'hece' ? hece : o.tur === 'kelime' ? (words.length ? words : hece) : shuf(R, words).slice(0, 40).concat(shuf(R, hece).slice(0, 24));
+    pool = shuf(R, [...new Set(pool)]);
+    const out = []; let pi = 0;
+    for (let p = 0; p < +o.sayfa; p++) {
+      const P = page('Hece ve Kelime Yazma', 'Örneğe bak, izleri takip et, sonra kendin yaz.'), ops = P.ops, z = +o.z, em = EMZ(z);
+      const rf = rowsFit(P.y + 2*z, P.bottom, 3*z, Math.max(2.2, 0.38*z));
+      for (let i = 0; i < rf.n; i++) {
+        const base = rf.at(i); guide(ops, P.X0, P.X1, base, z);
+        const kind = o.bos ? i % 3 : i % 2;   // 0 örnek+iz, 1 iz, 2 boş
+        if (kind === 0) pi++;
+        if (kind === 2 || !pool.length) continue;
+        const s = pool[(pi - 1 + pool.length) % pool.length];
+        fillRow(ops, s, P.X0 + 2, P.X1 - 2, base, em, kind === 0 ? 'duz' : o.iz, o.iz);
+      }
+      out.push(ops);
+    }
+    return out;
+  }},
+ {id:'cumle', cat:'oy', ic:'📝', title:'Cümle Yazma', desc:'Öğrenilen harflerle kısa cümleler: örnek, iz, boş satır.', head:() => 'Cümle Yazma', sub:() => 'Cümleyi oku, izleri takip ederek yaz, sonra kendin yaz.',
+  def:{son:'z', duzen:'3', z:'5', iz:'kesik', sayfa:'1'},
+  opts:[{k:'son', l:'Öğrenilen son harf', t:'sel', o:SON_OPTS}, {k:'duzen', l:'Her cümle için', t:'seg', o:[['3','Örnek, iz, boş'],['2','Örnek, boş'],['i','İz, iz, boş']]},
+        {k:'z', l:'Satır büyüklüğü', t:'seg', o:[['4','Çok küçük'],['5','Küçük'],['6.5','Orta']]}, {k:'iz', l:'İz yazısı', t:'seg', o:IZ_OPTS}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}],
+  build(o, R) {
+    const set = learned(o.son); let sents = shuf(R, BANK.sent.filter(s => okLetters(s, set)));
+    const out = []; let si = 0;
+    const seq = o.duzen === '3' ? ['duz', o.iz, 'bos'] : o.duzen === '2' ? ['duz', 'bos'] : [o.iz, o.iz, 'bos'];
+    for (let p = 0; p < +o.sayfa; p++) {
+      const P = page('Cümle Yazma', sents.length ? 'Cümleyi oku, izleri takip ederek yaz, sonra kendin yaz.' : 'Bu harflerle henüz cümle yok: öğrenilen son harfi ilerlet.'), ops = P.ops, z = +o.z, em = EMZ(z);
+      const rf = rowsFit(P.y + 2*z, P.bottom, 3*z, Math.max(2.2, 0.38*z));
+      let cur = '';
+      for (let i = 0; i < rf.n; i++) {
+        const base = rf.at(i), kind = seq[i % seq.length]; guide(ops, P.X0, P.X1, base, z);
+        if (i % seq.length === 0) cur = sents.length ? sents[si++ % sents.length] : '';
+        if (kind === 'bos' || !cur) continue;
+        const e = fitEm(cur, em, P.X1 - P.X0 - 4, 'duz'); ops.push(styled(cur, P.X0 + 2, base, e, kind));
+      }
+      out.push(ops);
+    }
+    return out;
+  }},
+ {id:'dikte', cat:'oy', ic:'🖼️', title:'Görsel Dikte', desc:'Resimlerin adlarını kılavuz satırlara yazma; ipucu seçmeli.', head:() => 'Görsel Dikte', sub:() => 'Resimlerin adlarını yanındaki satıra yaz.',
+  def:{son:'j', ipucu:'yok', z:'6.5', sayfa:'1'},
+  opts:[{k:'son', l:'Öğrenilen son harf', t:'sel', o:SON_OPTS}, {k:'ipucu', l:'İpucu', t:'seg', o:[['yok','Yok'],['ilk','İlk harf'],['iz','Kelime silik'],['say','Harf sayısı']]},
+        {k:'z', l:'Satır büyüklüğü', t:'seg', o:Z_OPTS.slice(0,3)}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}],
+  build(o, R) {
+    const set = learned(o.son), items = shuf(R, BANK.picList.filter(([w]) => okLetters(w, set)));
+    const out = []; let k = 0;
+    for (let p = 0; p < +o.sayfa; p++) {
+      const P = page('Görsel Dikte', items.length ? 'Resimlerin adlarını yanındaki satıra yaz.' : 'Bu harflerle resimli kelime yok: öğrenilen son harfi ilerlet.'), ops = P.ops, z = +o.z, em = EMZ(z);
+      const h = Math.max(3*z + 2, 24), rf = rowsFit(P.y, P.bottom, h, 4);
+      for (let i = 0; i < rf.n && items.length; i++) {
+        const [w, e] = items[k++ % items.length], top = rf.at(i), box = Math.min(h, 26);
+        ops.push(RB(P.X0, top, box, box, {r:3, s:'#c9ccd1', lw:0.3})); ops.push(IMG(e, P.X0 + 2, top + 2, box - 4));
+        const base = top + box/2 + z, x0 = P.X0 + box + 5;
+        guide(ops, x0, P.X1, base, z);
+        if (o.ipucu === 'ilk') ops.push(styled(w[0], x0 + 2, base, em, 'kesik'));
+        else if (o.ipucu === 'iz') ops.push(styled(w, x0 + 2, base, em, 'silik'));
+        else if (o.ipucu === 'say') { const n = [...w].length, cw = Math.min(10, (P.X1 - x0 - 4) / n); for (let j = 0; j < n; j++) ops.push(L(x0 + 2 + j*cw, base + 2, x0 + 2 + j*cw + cw - 1.6, base + 2, '#555', 0.4)); }
+      }
+      out.push(ops);
+    }
+    return out;
+  }},
+ {id:'eksik', cat:'oy', ic:'🧩', title:'Eksik Harfi Tamamla', desc:'Resimli kelimelerde boş bırakılan harfi yazma.', head:() => 'Eksik Harfi Tamamla', sub:() => 'Resme bak, kelimedeki eksik harfi kutuya yaz.',
+  def:{son:'j', yer:'rastgele', iki:false, sayfa:'1'},
+  opts:[{k:'son', l:'Öğrenilen son harf', t:'sel', o:SON_OPTS}, {k:'yer', l:'Eksik harf', t:'seg', o:[['ilk','İlk harf'],['son','Son harf'],['rastgele','Rastgele']]},
+        {k:'iki', l:'Uzun kelimelerde iki harf eksik', t:'chk'}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}],
+  build(o, R) {
+    const set = learned(o.son), items = shuf(R, BANK.picList.filter(([w]) => okLetters(w, set) && w.length >= 2)); const out = [], keys = []; let k = 0;
+    for (let p = 0; p < +o.sayfa; p++) {
+      const P = page('Eksik Harfi Tamamla', 'Resme bak, kelimedeki eksik harfi kutuya yaz.'), ops = P.ops, z = 7, em = EMZ(z);
+      const cols = 2, cw = (P.X1 - P.X0) / cols, h = 30, rf = rowsFit(P.y, P.bottom, h, 4);
+      for (let i = 0; i < rf.n * cols && items.length; i++) {
+        const [w, e] = items[k++ % items.length], cx = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols));
+        ops.push(IMG(e, cx + 1, top + 1, 24));
+        const ch = [...w]; let miss = o.yer === 'ilk' ? [0] : o.yer === 'son' ? [ch.length - 1] : [ri(R, 0, ch.length - 1)];
+        if (o.iki && ch.length >= 5) { let m2 = ri(R, 0, ch.length - 1); while (miss.includes(m2)) m2 = (m2 + 1) % ch.length; miss.push(m2); }
+        let x = cx + 29; const base = top + 20, e2 = Math.min(em, em * (cw - 33) / (tw(w, em, 'duz') + miss.length * (em * 0.42 + 3.2)));
+        for (let j = 0; j < ch.length; j++) {
+          const lw = tw(ch[j], e2, 'duz');
+          if (miss.includes(j)) { const bw = Math.max(lw, e2 * 0.42) + 2.4; ops.push(RB(x, base - 0.705*e2 - 1.4, bw, 0.705*e2 + 2.6, {r:1.2, s:'#555', lw:0.35, dash:[0.9,0.7]})); x += bw + 0.8; }
+          else { ops.push(T(ch[j], x, base, e2, 'duz')); x += lw; }
+        }
+      }
+      out.push(ops);
+    }
+    return out;
+  }},
+ {id:'yazi', cat:'oy', ic:'🖊️', title:'Serbest Yazı Çalışması', desc:'Kendi kelimelerin; her satırı tek tek ayarla, tekrar ve kademe.', head:() => '', custom:true},
+ // ---------------- matematik ----------------
+ {id:'rakam', cat:'mat', ic:'🔢', title:'Rakam ve Sayı Yazma', desc:'0–20 arası rakam ve sayılar: oklu örnek, kesik iz.', head:() => 'Rakam ve Sayı Yazma', sub:() => 'Örneğe bakarak izleri takip et, sonra kendin yaz.',
+  def:{bas:'0', bit:'9', z:'8', ornek:'kilavuz', iz:'kesik', satir:'1'},
+  opts:[{k:'bas', l:'Başlangıç', t:'sel', o:Array.from({length:21}, (_, i) => [String(i), String(i)])}, {k:'bit', l:'Bitiş', t:'sel', o:Array.from({length:21}, (_, i) => [String(i), String(i)])},
+        {k:'z', l:'Satır büyüklüğü', t:'seg', o:Z_OPTS}, {k:'ornek', l:'Örnek', t:'seg', o:[['kilavuz','Oklu'],['duz','Düz']]}, {k:'iz', l:'İz yazısı', t:'seg', o:IZ_OPTS}, {k:'satir', l:'Her sayı için satır', t:'seg', o:[['1','1'],['2','2 (iz + boş)']]}],
+  build(o) {
+    let a = +o.bas, b = +o.bit; if (b < a) [a, b] = [b, a];
+    const nums = []; for (let i = a; i <= b; i++) nums.push(String(i));
+    const out = []; let k = 0, guard = 0;
+    while (k < nums.length && guard++ < 12) {
+      const P = page('Rakam ve Sayı Yazma', 'Örneğe bakarak izleri takip et, sonra kendin yaz.'), ops = P.ops, z = +o.z, em = EMZ(z);
+      const rf = rowsFit(P.y + 2*z, P.bottom, 3*z, Math.max(2.2, 0.38*z));
+      for (let i = 0; i < rf.n; i++) {
+        const base = rf.at(i); guide(ops, P.X0, P.X1, base, z);
+        const second = o.satir === '2' && i % 2 === 1; if (k >= nums.length) continue;
+        const s = nums[k]; fillRow(ops, s, P.X0 + 2, P.X1 - 2, base, em, second ? 'bos' : (o.ornek === 'kilavuz' ? 'kilavuz' : 'duz'), second ? 'bos' : o.iz);
+        if (o.satir !== '2' || second) k++;
+      }
+      out.push(ops);
+    }
+    return out;
+  }},
+ {id:'sayyaz', cat:'mat', ic:'🍎', title:'Say ve Yaz', desc:'Nesneleri ya da onluk çerçeveyi say, sayısını kutuya yaz.', head:() => 'Say ve Yaz', sub:() => 'Kaç tane olduğunu say, kutuya yaz.',
+  def:{max:'10', gos:'nesne', sayfa:'1', cevap:false}, math:true,
+  opts:[{k:'max', l:'Sayı aralığı', t:'seg', o:[['5','1–5'],['10','1–10'],['20','1–20']]}, {k:'gos', l:'Gösterim', t:'seg', o:[['nesne','Resimli nesne'],['cerceve','Onluk çerçeve']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
+  build(o, R) {
+    const out = [], key = [];
+    for (let p = 0; p < +o.sayfa; p++) {
+      const P = page('Say ve Yaz', 'Kaç tane olduğunu say, kutuya yaz.'), ops = P.ops, cols = 2, cw = (P.X1 - P.X0) / cols, rf = rowsFit(P.y, P.bottom, 40, 5);
+      for (let i = 0; i < rf.n * cols; i++) {
+        const x = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols)), n = ri(R, 1, +o.max), e = pick(R, BANK.obj);
+        ops.push(RB(x + 1, top, cw - 4, 38, {r:3, s:'#c9ccd1', lw:0.3}));
+        if (o.gos === 'cerceve') { tenFrames(ops, x + 5, top + 5, n, cw - 40); }
+        else { const per = n > 10 ? 7 : 5, rowsN = Math.ceil(n / per), s = Math.min(12, (cw - 40) / per, 32 / rowsN); for (let j = 0; j < n; j++) ops.push(IMG(e, x + 5 + (j % per) * s, top + 3 + Math.floor(j / per) * s, s - 0.8)); }
+        ansBox(ops, x + cw - 28, top + 10, 20, 18); key.push(n);
+      }
+      out.push(ops);
+    }
+    if (o.cevap) out.push(keyPage('Say ve Yaz', key));
+    return out;
+  }},
+ {id:'boya', cat:'mat', ic:'🖍️', title:'Sayı Kadar Boya', desc:'Sayı kadar şekli boyama; daire, yıldız, kalp, kare.', head:() => 'Sayı Kadar Boya', sub:() => 'Soldaki sayı kadar şekli boya.',
+  def:{max:'10', sekil:'karisik', sayfa:'1'},
+  opts:[{k:'max', l:'Sayı aralığı', t:'seg', o:[['5','1–5'],['10','1–10']]}, {k:'sekil', l:'Şekil', t:'seg', o:[['daire','Daire'],['yildiz','Yıldız'],['kalp','Kalp'],['kare','Kare'],['karisik','Karışık']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}],
+  build(o, R) {
+    const out = [];
+    for (let p = 0; p < +o.sayfa; p++) {
+      const P = page('Sayı Kadar Boya', 'Soldaki sayı kadar şekli boya.'), ops = P.ops, rf = rowsFit(P.y, P.bottom, 19, 4);
+      for (let i = 0; i < rf.n; i++) {
+        const top = rf.at(i), n = ri(R, 1, +o.max), sh = o.sekil === 'karisik' ? pick(R, ['daire','yildiz','kalp','kare']) : o.sekil;
+        ops.push(RB(P.X0, top, 18, 18, {r:2.5, s:'#555', lw:0.35})); ops.push(T(String(n), P.X0 + 9, top + 14.5, 18, 'duz', '#111', 'c'));
+        const tot = 10, s = Math.min(14, (P.X1 - P.X0 - 24) / tot);
+        for (let j = 0; j < tot; j++) shape(ops, sh, P.X0 + 24 + j*s + s/2, top + 9, s*0.42, null, '#444');
+      }
+      out.push(ops);
+    }
+    return out;
+  }},
+ {id:'onluk', cat:'mat', ic:'🧱', title:'Onluk ve Birlik', desc:'Onluk çubuklarını ve birlikleri say; çözümle ya da modeli çiz.', head:() => 'Onluk ve Birlik', sub:o => o.yon === 'model' ? 'Modeli say: kaç onluk, kaç birlik var? Sayıyı yaz.' : 'Sayının onluk ve birliklerini çiz, kutulara yaz.',
+  def:{max:'20', yon:'model', sayfa:'1', cevap:false}, math:true,
+  opts:[{k:'max', l:'Sayı aralığı', t:'seg', o:[['20','11–20'],['50','10–50'],['99','10–99']]}, {k:'yon', l:'Etkinlik', t:'seg', o:[['model','Modelden sayıya'],['ciz','Sayıdan modele']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
+  build(o, R) {
+    const out = [], key = [];
+    for (let p = 0; p < +o.sayfa; p++) {
+      const P = page('Onluk ve Birlik', o.yon === 'model' ? 'Modeli say: kaç onluk, kaç birlik var? Sayıyı yaz.' : 'Sayının onluk ve birliklerini çiz, kutulara yaz.'), ops = P.ops;
+      const cols = 2, cw = (P.X1 - P.X0) / cols, rf = rowsFit(P.y, P.bottom, 56, 5);
+      for (let i = 0; i < rf.n * cols; i++) {
+        const x = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols)), lo = +o.max === 20 ? 11 : 10, n = ri(R, lo, +o.max), t = Math.floor(n / 10), b = n % 10;
+        ops.push(RB(x + 1, top, cw - 4, 54, {r:3, s:'#c9ccd1', lw:0.3}));
+        if (o.yon === 'model') { blocks(ops, x + 5, top + 5, t, b, cw - 12); }
+        else { ops.push(T(String(n), x + 6, top + 15, 16, 'duz')); ops.push(RB(x + 30, top + 4, cw - 38, 26, {r:2, s:'#b0b4ba', lw:0.25, dash:[1,1]})); }
+        const yb = top + 49, e = 5.2; let xx = x + 5;
+        ansBox(ops, xx, yb - 6, 10, 8); xx += 12; ops.push(T('onluk', xx, yb, e, 'duz', '#222')); xx += tw('onluk', e, 'duz') + 3;
+        ansBox(ops, xx, yb - 6, 10, 8); xx += 12; ops.push(T('birlik', xx, yb, e, 'duz', '#222')); xx += tw('birlik', e, 'duz') + 3;
+        if (o.yon === 'model') { ops.push(T('=', xx, yb, e, 'duz', '#222')); ansBox(ops, xx + 5, yb - 6, 14, 8); }
+        key.push(o.yon === 'model' ? `${t} onluk ${b} birlik = ${n}` : `${t} onluk ${b} birlik`);
+      }
+      out.push(ops);
+    }
+    if (o.cevap) out.push(keyPage('Onluk ve Birlik', key));
+    return out;
+  }},
+ {id:'sira', cat:'mat', ic:'🏁', title:'Sıra Sayısı', desc:'Soldan ya da sağdan istenen sıradaki nesneyi daire içine alma.', head:() => 'Sıra Sayısı', sub:() => 'İstenen sıradaki resmi daire içine al.',
+  def:{yon:'karisik', sayfa:'1'},
+  opts:[{k:'yon', l:'Yön', t:'seg', o:[['sol','Soldan'],['sag','Sağdan'],['karisik','Karışık']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}],
+  build(o, R) {
+    const out = [];
+    for (let p = 0; p < +o.sayfa; p++) {
+      const P = page('Sıra Sayısı', 'İstenen sıradaki resmi daire içine al.'), ops = P.ops, rf = rowsFit(P.y, P.bottom, 22, 5);
+      for (let i = 0; i < rf.n; i++) {
+        const top = rf.at(i), n = ri(R, 1, 8), yon = o.yon === 'karisik' ? pick(R, ['sol','sag']) : o.yon, e = pick(R, BANK.obj);
+        const lab = (yon === 'sol' ? 'Soldan ' : 'Sağdan ') + n + '.'; ops.push(T(lab, P.X0, top + 13, 5.6, 'duz', '#222'));
+        const x0 = P.X0 + 36, s = Math.min(17, (P.X1 - x0) / 8);
+        for (let j = 0; j < 8; j++) ops.push(IMG(e, x0 + j*s + 1, top + 3, s - 3));
+        arrow(ops, yon === 'sol' ? x0 : P.X1 - 1, top + 20.5, yon === 'sol' ? x0 + 16 : P.X1 - 17);
+      }
+      out.push(ops);
+    }
+    return out;
+  }},
+ {id:'ritmik', cat:'mat', ic:'🚂', title:'Ritmik Sayma', desc:"1'er, 2'şer, 5'er, 10'ar ileri ve geri sayma; boşlukları tamamla.", head:o => ({'1':"1'er",'2':"2'şer",'5':"5'er",'10':"10'ar"}[o.adim]) + (o.yon === 'geri' ? ' Geriye' : '') + ' Ritmik Sayma', sub:() => 'Sayı dizisindeki boş kutuları doldur.',
+  def:{adim:'1', yon:'ileri', max:'20', bos:'orta', sayfa:'1', cevap:false}, math:true,
+  opts:[{k:'adim', l:'Kaçar', t:'seg', o:[['1',"1'er"],['2',"2'şer"],['5',"5'er"],['10',"10'ar"]]}, {k:'yon', l:'Yön', t:'seg', o:[['ileri','İleri'],['geri','Geri'],['karisik','Karışık']]},
+        {k:'max', l:'En büyük sayı', t:'seg', o:[['20','20'],['50','50'],['100','100']]}, {k:'bos', l:'Boş kutu', t:'seg', o:[['az','Az'],['orta','Orta'],['cok','Çok']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
+  build(o, R) {
+    const out = [], key = [], st = +o.adim, mx = Math.max(+o.max, st * 9);
+    for (let p = 0; p < +o.sayfa; p++) {
+      const P = page(this.head(o), 'Sayı dizisindeki boş kutuları doldur.'), ops = P.ops, rf = rowsFit(P.y, P.bottom, 16, 4.5), n = 8, bw = (P.X1 - P.X0) / n;
+      for (let i = 0; i < rf.n; i++) {
+        const top = rf.at(i), geri = o.yon === 'geri' || (o.yon === 'karisik' && R() < 0.5);
+        const maxStart = Math.floor((mx - st * (n - 1)) / st); const s0 = ri(R, 0, Math.max(0, maxStart)) * st;
+        let seq = Array.from({length:n}, (_, j) => s0 + j*st); if (geri) seq.reverse();
+        const nb = {az:2, orta:3, cok:5}[o.bos]; const hide = new Set(shuf(R, Array.from({length:n - 1}, (_, j) => j + 1)).slice(0, nb));
+        seq.forEach((v, j) => { const x = P.X0 + j*bw; ops.push(RB(x + 0.6, top, bw - 1.2, 14, {r:2, s:'#555', lw:0.35, f: hide.has(j) ? null : (S.c.mode === 'sb' ? '#f2f2f2' : '#eef5ff')})); if (!hide.has(j)) ops.push(T(String(v), x + bw/2, top + 10.5, 11, 'duz', '#111', 'c')); });
+        key.push(seq.filter((_, j) => hide.has(j)).join(', '));
+      }
+      out.push(ops);
+    }
+    if (o.cevap) out.push(keyPage(this.head(o), key));
+    return out;
+  }},
+ {id:'oruntu', cat:'mat', ic:'🔷', title:'Örüntü', desc:'Şekil örüntülerinin kuralını bul, boşlukları çiz.', head:() => 'Örüntü', sub:() => 'Örüntünün kuralını bul, boş kutulara gelen şekli çiz.',
+  def:{kural:'karisik', sayfa:'1'},
+  opts:[{k:'kural', l:'Kural', t:'seg', o:[['AB','AB'],['AAB','AAB'],['ABB','ABB'],['ABC','ABC'],['karisik','Karışık']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}],
+  build(o, R) {
+    const out = [], SH = ['daire','kare','ucgen','yildiz','kalp'], CO = ['#e4572e','#2e86de','#f2c14e','#4caf50','#9b59b6'];
+    for (let p = 0; p < +o.sayfa; p++) {
+      const P = page('Örüntü', 'Örüntünün kuralını bul, boş kutulara gelen şekli çiz.'), ops = P.ops, rf = rowsFit(P.y, P.bottom, 18, 5), n = 10, s = (P.X1 - P.X0) / n;
+      for (let i = 0; i < rf.n; i++) {
+        const top = rf.at(i), rule = o.kural === 'karisik' ? pick(R, ['AB','AAB','ABB','ABC']) : o.kural;
+        const kinds = shuf(R, SH.map((sh, j) => [sh, CO[j]])).slice(0, 3);
+        for (let j = 0; j < n; j++) {
+          const x = P.X0 + j*s, [sh, c] = kinds[rule.charCodeAt(j % rule.length) - 65];
+          if (j >= n - 3) ops.push(RB(x + 0.8, top + 1, s - 1.6, 16, {r:2, s:'#777', lw:0.3, dash:[1, 0.8]}));
+          else shape(ops, sh, x + s/2, top + 9, Math.min(7, s*0.38), COL(c), '#333');
+        }
+      }
+      out.push(ops);
+    }
+    return out;
+  }},
+ {id:'islem', cat:'mat', ic:'➕', title:'Toplama ve Çıkarma', desc:'Toplama, çıkarma ya da karışık; yan yana veya alt alta; sıfırlı ve eşit sayılı seçenekler.', head:o => ({topla:'Toplama İşlemleri', cikar:'Çıkarma İşlemleri', karisik:'Toplama ve Çıkarma İşlemleri'}[o.islem]), sub:() => 'İşlemleri yap, sonucu kutuya yaz.',
+  def:{islem:'topla', max:'10', ozel:'normal', dizilim:'yan', eldesiz:true, sayfa:'1', cevap:false}, math:true,
+  opts:[{k:'islem', l:'İşlem', t:'seg', o:[['topla','Toplama'],['cikar','Çıkarma'],['karisik','Karışık']]}, {k:'max', l:'Sayı aralığı', t:'seg', o:[['5','5 içinde'],['10','10 içinde'],['20','20 içinde']]},
+        {k:'ozel', l:'Özel alıştırma', t:'seg', o:[['normal','Normal'],['sifir','Sıfırın etkisi'],['esit','Eşit sayıların farkı'],['on','Toplamı 10']]},
+        {k:'dizilim', l:'Dizilim', t:'seg', o:[['yan','Yan yana'],['alt','Alt alta']]}, {k:'eldesiz', l:'20 içinde eldesiz / onluk bozmadan', t:'chk'}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
+  build(o, R) {
+    const out = [], key = [], mx = +o.max;
+    const make = () => {
+      let op = o.islem === 'karisik' ? pick(R, ['+','-']) : (o.islem === 'topla' ? '+' : '-'), a, b;
+      if (o.ozel === 'sifir') { a = ri(R, 0, mx); b = 0; if (R() < 0.3) [a, b] = op === '+' ? [0, a] : [a, b]; }
+      else if (o.ozel === 'esit') { op = '-'; a = ri(R, 1, mx); b = a; }
+      else if (o.ozel === 'on') { op = '+'; a = ri(R, 0, 10); b = 10 - a; }
+      else for (let g = 0; g < 50; g++) {
+        if (op === '+') { a = ri(R, 1, mx - 1); b = ri(R, 1, mx - a); } else { a = ri(R, 2, mx); b = ri(R, 1, a - (R() < 0.15 ? 0 : 1)); }
+        if (!(mx === 20 && o.eldesiz) || (op === '+' ? (a % 10) + (b % 10) < 10 || a + b < 10 : (a % 10) >= (b % 10))) break;
+      }
+      return {a, b, op, r: op === '+' ? a + b : a - b};
+    };
+    for (let p = 0; p < +o.sayfa; p++) {
+      const P = page(this.head(o), 'İşlemleri yap, sonucu kutuya yaz.'), ops = P.ops, alt = o.dizilim === 'alt';
+      const cols = alt ? 4 : 2, cw = (P.X1 - P.X0) / cols, rf = rowsFit(P.y, P.bottom, alt ? 34 : 16, alt ? 6 : 5), e = 9.5;
+      for (let i = 0; i < rf.n * cols; i++) {
+        const q = make(), x = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols)); key.push(q.r);
+        if (alt) {
+          const xr = x + cw - 10; ops.push(T(String(q.a), xr, top + 8, e*1.1, 'duz', '#111', 'r')); ops.push(T(String(q.b), xr, top + 17, e*1.1, 'duz', '#111', 'r'));
+          ops.push(T(q.op, xr - 22, top + 17, e*1.1, 'duz', '#111')); ops.push(L(xr - 24, top + 20, xr + 2, top + 20, '#222', 0.45)); ansBox(ops, xr - 16, top + 22, 18, 10);
+        } else {
+          const xe = x + cw * 0.52; ops.push(T(`${q.a} ${q.op} ${q.b}`, xe, top + 11, e, 'duz', '#111', 'r')); ops.push(T('=', xe + 2.5, top + 11, e, 'duz')); ansBox(ops, xe + 9, top + 2.5, 16, 11);
+        }
+      }
+      out.push(ops);
+    }
+    if (o.cevap) out.push(keyPage(this.head(o), key));
+    return out;
+  }},
+ {id:'verilmeyen', cat:'mat', ic:'❓', title:'Verilmeyeni Bulalım', desc:'Toplanan, eksilen ya da çıkanı bulma; eşitliği tamamla.', head:() => 'Verilmeyeni Bulalım', sub:() => 'Kutuya gelecek sayıyı bul ve yaz.',
+  def:{tur:'karisik', max:'10', sayfa:'1', cevap:false}, math:true,
+  opts:[{k:'tur', l:'Bulunacak', t:'seg', o:[['toplanan','Toplanan'],['eksilen','Eksilen'],['cikan','Çıkan'],['karisik','Karışık']]}, {k:'max', l:'Sayı aralığı', t:'seg', o:[['10','10 içinde'],['20','20 içinde']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
+  build(o, R) {
+    const out = [], key = [], mx = +o.max;
+    for (let p = 0; p < +o.sayfa; p++) {
+      const P = page('Verilmeyeni Bulalım', 'Kutuya gelecek sayıyı bul ve yaz.'), ops = P.ops, cols = 2, cw = (P.X1 - P.X0) / cols, rf = rowsFit(P.y, P.bottom, 16, 5), e = 9.5;
+      for (let i = 0; i < rf.n * cols; i++) {
+        const x = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols)), tur = o.tur === 'karisik' ? pick(R, ['toplanan','eksilen','cikan']) : o.tur;
+        let parts, ans;
+        if (tur === 'toplanan') { const a = ri(R, 1, mx - 1), b = ri(R, 1, mx - a); if (R() < 0.5) { parts = [a, '+', null, '=', a + b]; ans = b; } else { parts = [null, '+', b, '=', a + b]; ans = a; } }
+        else if (tur === 'eksilen') { const a = ri(R, 2, mx), b = ri(R, 1, a - 1); parts = [null, '-', b, '=', a - b]; ans = a; }
+        else { const a = ri(R, 2, mx), b = ri(R, 1, a - 1); parts = [a, '-', null, '=', a - b]; ans = b; }
+        key.push(ans); let xx = x + 3;
+        for (const t of parts) { if (t === null) { ansBox(ops, xx, top + 2.5, 14, 11); xx += 16; } else { const s = String(t); ops.push(T(s, xx, top + 11, e, 'duz')); xx += tw(s, e, 'duz') + 2.2; } }
+      }
+      out.push(ops);
+    }
+    if (o.cevap) out.push(keyPage('Verilmeyeni Bulalım', key));
+    return out;
+  }},
+ {id:'esitlik', cat:'mat', ic:'⚖️', title:'Eşitlik ve Terazi', desc:'Terazinin iki kefesini eşitle: eksik sayıyı bul.', head:() => 'Eşitlik ve Terazi', sub:() => 'Terazi dengede: kutuya gelecek sayıyı yaz.',
+  def:{max:'10', sayfa:'1', cevap:false}, math:true,
+  opts:[{k:'max', l:'Sayı aralığı', t:'seg', o:[['10','10 içinde'],['20','20 içinde']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
+  build(o, R) {
+    const out = [], key = [], mx = +o.max;
+    for (let p = 0; p < +o.sayfa; p++) {
+      const P = page('Eşitlik ve Terazi', 'Terazi dengede: kutuya gelecek sayıyı yaz.'), ops = P.ops, cols = 2, cw = (P.X1 - P.X0) / cols, rf = rowsFit(P.y, P.bottom, 46, 6);
+      for (let i = 0; i < rf.n * cols; i++) {
+        const x = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols)), tot = ri(R, 2, mx), a = ri(R, 0, tot), c = ri(R, 0, tot);
+        const L1 = `${a} + ${tot - a}`, ans = tot - c; key.push(ans);
+        balance(ops, x + cw/2, top, cw - 8, L1, `${c} + `, S.c.mode);
+      }
+      out.push(ops);
+    }
+    if (o.cevap) out.push(keyPage('Eşitlik ve Terazi', key));
+    return out;
+  }},
+ {id:'karsilastir', cat:'mat', ic:'🐊', title:'Büyük, Küçük, Eşit', desc:'İki sayıyı ya da nesne grubunu karşılaştır: <, >, =', head:() => 'Büyük, Küçük, Eşit', sub:() => 'Dairenin içine <, > ya da = yaz.',
+  def:{max:'10', gos:'sayi', sayfa:'1', cevap:false}, math:true,
+  opts:[{k:'max', l:'Sayı aralığı', t:'seg', o:[['5','5 içinde'],['10','10 içinde'],['20','20 içinde']]}, {k:'gos', l:'Gösterim', t:'seg', o:[['sayi','Sayı'],['nesne','Nesne grupları']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
+  build(o, R) {
+    const out = [], key = [], mx = +o.max;
+    for (let p = 0; p < +o.sayfa; p++) {
+      const P = page('Büyük, Küçük, Eşit', 'Dairenin içine <, > ya da = yaz.'), ops = P.ops, nes = o.gos === 'nesne' && mx <= 10, cols = nes ? 1 : 2, cw = (P.X1 - P.X0) / cols, rf = rowsFit(P.y, P.bottom, nes ? 22 : 16, 5);
+      for (let i = 0; i < rf.n * cols; i++) {
+        const x = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols)), a = ri(R, 0, mx), b = R() < 0.2 ? a : ri(R, 0, mx); key.push(a < b ? '<' : a > b ? '>' : '=');
+        if (nes) { const e = pick(R, BANK.obj), s = 7.5; for (let j = 0; j < a; j++) ops.push(IMG(e, x + 2 + (j % 5) * s, top + 2 + Math.floor(j / 5) * s, s - 0.6)); const cx = x + cw/2; ops.push({t:'circ', cx, cy: top + 9, r: 7, s:'#555', lw:0.4}); for (let j = 0; j < b; j++) ops.push(IMG(e, cx + 12 + (j % 5) * s, top + 2 + Math.floor(j / 5) * s, s - 0.6)); }
+        else { const cx = x + cw/2 - 6; ops.push(T(String(a), cx - 8, top + 11, 9.5, 'duz', '#111', 'r')); ops.push({t:'circ', cx, cy: top + 7.5, r: 6, s:'#555', lw:0.4}); ops.push(T(String(b), cx + 8, top + 11, 9.5, 'duz')); }
+      }
+      out.push(ops);
+    }
+    if (o.cevap) out.push(keyPage('Büyük, Küçük, Eşit', key));
+    return out;
+  }},
+ {id:'problem', cat:'mat', ic:'🧺', title:'Toplama ve Çıkarma Problemleri', desc:'Günlük hayattan kısa problemler; işlem ve cevap alanı.', head:() => 'Problemler', sub:() => 'Problemi oku, işlemini yap, cevabını yaz.',
+  def:{islem:'karisik', max:'10', sayfa:'1', cevap:false}, math:true,
+  opts:[{k:'islem', l:'İşlem', t:'seg', o:[['topla','Toplama'],['cikar','Çıkarma'],['karisik','Karışık']]}, {k:'max', l:'Sayı aralığı', t:'seg', o:[['10','10 içinde'],['20','20 içinde']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
+  build(o, R) {
+    const out = [], key = [], mx = +o.max;
+    for (let p = 0; p < +o.sayfa; p++) {
+      const P = page('Problemler', 'Problemi oku, işlemini yap, cevabını yaz.'), ops = P.ops, rf = rowsFit(P.y, P.bottom, 46, 5), e = 5.8;
+      for (let i = 0; i < rf.n; i++) {
+        const top = rf.at(i), add = o.islem === 'topla' || (o.islem === 'karisik' && R() < 0.5), nm = pick(R, NAMES);
+        let a, b; if (add) { a = ri(R, 1, mx - 1); b = ri(R, 1, mx - a); } else { a = ri(R, 2, mx); b = ri(R, 1, a - 1); }
+        const t = pick(R, add ? BANK.probAdd : BANK.probSub), OB = t.o ? pick(R, t.o) : null, txt = t.s.replace(/\{a\}/g, a).replace(/\{b\}/g, b).replace(/\{N\}/g, nm).replace(/\{G\}/g, gen(nm)).replace(/\{o\}/g, OB ? OB[0] : '');
+        key.push(`${a} ${add ? '+' : '-'} ${b} = ${add ? a + b : a - b}`);
+        ops.push(T(String(i + 1) + '.', P.X0, top + 6, e, 'duz', COL('#b3311f')));
+        const lines = wrap(clean(txt), e, 'duz', P.X1 - P.X0 - 40); lines.forEach((ln, j) => ops.push(T(ln, P.X0 + 7, top + 6 + j * 7.2, e, 'duz')));
+        const pe = OB ? OB[1] : t.e; if (pe) ops.push(IMG(pe, P.X1 - 26, top, 24));
+        const yb = top + 8 + lines.length * 7.2;
+        ops.push(T('İşlem:', P.X0 + 7, yb + 6, 4.6, 'duz', '#444')); ops.push(RB(P.X0 + 24, yb, 70, 18, {r:2, s:'#b0b4ba', lw:0.25, dash:[1,1]}));
+        ops.push(T('Cevap:', P.X0 + 104, yb + 6, 4.6, 'duz', '#444')); ops.push(L(P.X0 + 122, yb + 7, P.X1 - 4, yb + 7, '#777', 0.3, [0.6, 0.9]));
+      }
+      out.push(ops);
+    }
+    if (o.cevap) out.push(keyPage('Problemler', key));
+    return out;
+  }},
+];
+
+/* ---------- matematik çizim parçaları ---------- */
+function shape(ops, sh, cx, cy, r, fill, stroke) {
+  const lw = 0.4;
+  if (sh === 'daire') ops.push({t:'circ', cx, cy, r, f: fill, s: stroke, lw});
+  else if (sh === 'kare') ops.push(RB(cx - r*0.88, cy - r*0.88, r*1.76, r*1.76, {f: fill, s: stroke, lw}));
+  else if (sh === 'ucgen') ops.push({t:'poly', pts:[[cx, cy - r], [cx + r*0.95, cy + r*0.75], [cx - r*0.95, cy + r*0.75]], f: fill, s: stroke, lw});
+  else if (sh === 'yildiz') { const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI/2 + i*Math.PI/5, rr = i % 2 ? r*0.45 : r*1.05; pts.push([cx + rr*Math.cos(a), cy + rr*Math.sin(a)]); } ops.push({t:'poly', pts, f: fill, s: stroke, lw}); }
+  else if (sh === 'kalp') { const pts = []; for (let i = 0; i < 40; i++) { const t = i / 40 * 2 * Math.PI, x = 16 * Math.sin(t)**3, y = 13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t); pts.push([cx + x*r/16, cy - y*r/16 - r*0.05]); } ops.push({t:'poly', pts, f: fill, s: stroke, lw}); }
+}
+function tenFrames(ops, x, y, n, w) {
+  const s = Math.min(5.6, w / 5);
+  for (let f = 0; f < 2; f++) { const yy = y + f * (2*s + 2.5); if (f === 1 && n <= 10 && n > 0 && false) break;
+    for (let j = 0; j < 10; j++) { const cx = x + (j % 5) * s, cy = yy + Math.floor(j / 5) * s; ops.push(RB(cx, cy, s, s, {s:'#777', lw:0.25})); if (f*10 + j < n) ops.push({t:'circ', cx: cx + s/2, cy: cy + s/2, r: s*0.34, f: COL('#e4572e')}); } }
+}
+function blocks(ops, x, y, t, b, w) {
+  const u = 3.3, c = COL('#7fb3ff'), c2 = COL('#ffd166');
+  for (let i = 0; i < t; i++) for (let j = 0; j < 10; j++) ops.push(RB(x + i*(u + 1.6), y + j*u, u, u, {f:c, s:'#335', lw:0.18}));
+  const bx = x + t*(u + 1.6) + 4; for (let j = 0; j < b; j++) ops.push(RB(bx + (j % 3)*(u + 0.8), y + 33 - u - Math.floor(j / 3)*(u + 0.8), u, u, {f:c2, s:'#553', lw:0.18}));
+}
+function arrow(ops, x1, y, x2) { ops.push(L(x1, y, x2, y, '#666', 0.4)); const d = x2 > x1 ? -1 : 1; ops.push({t:'poly', pts:[[x2, y], [x2 + d*2.2, y - 1.3], [x2 + d*2.2, y + 1.3]], f:'#666'}); }
+function balance(ops, cx, top, w, left, right, mode) {
+  const beam = top + 12, pw = Math.min(30, w * 0.42), dx = w * 0.32;
+  ops.push({t:'poly', pts:[[cx, beam], [cx - 6, top + 44], [cx + 6, top + 44]], f: mode === 'sb' ? '#ddd' : '#c8d3e0', s:'#556', lw:0.3});
+  ops.push(L(cx - dx - 2, beam, cx + dx + 2, beam, '#445', 0.8)); ops.push({t:'circ', cx, cy: beam, r: 1.2, f:'#445'});
+  for (const [sx, txt] of [[-1, left], [1, right]]) {
+    const px = cx + sx*dx; ops.push(L(px, beam, px - pw/2 + 2, beam + 16, '#889', 0.25)); ops.push(L(px, beam, px + pw/2 - 2, beam + 16, '#889', 0.25));
+    ops.push({t:'poly', pts:[[px - pw/2, beam + 16], [px + pw/2, beam + 16], [px + pw/2 - 3, beam + 20], [px - pw/2 + 3, beam + 20]], f: mode === 'sb' ? '#eee' : '#ffe8a3', s:'#776', lw:0.3});
+    const e = 7.5, tw1 = tw(txt, e, 'duz') + (sx > 0 ? 12 : 0); ops.push(T(txt, px - tw1/2, beam + 14.5, e, 'duz'));
+    if (sx > 0) ansBox(ops, px - tw1/2 + tw(txt, e, 'duz') + 1, beam + 8, 10, 8);
+  }
+}
+function keyPage(title, key) {
+  const P = page(title + ' — Cevap Anahtarı', 'Öğretmen için'), ops = P.ops, cols = 4, cw = (P.X1 - P.X0) / cols, e = 4.8;
+  key.forEach((k, i) => { const x = P.X0 + (i % cols) * cw, y = P.y + 6 + Math.floor(i / cols) * 7; if (y < P.bottom) ops.push(T((i + 1) + ') ' + k, x, y, fitEm((i + 1) + ') ' + k, e, cw - 3, 'duz'), 'duz', '#222')); });
+  return ops;
+}
+
+/* ---------- serbest yazı (1.x'teki araç) ---------- */
+function yaziBuild() {
+  const Y = S.ws.yazi, P = page('', ''), ops = P.ops, z = +Y.size, em = EMZ(z), X0 = P.X0, X1 = P.X1;
+  const rowH = 3*z, gmin = Math.max(2.2, 0.38*z), rf = rowsFit(P.y + 2*z, P.bottom, rowH, gmin), n = rf.n, W = X1 - X0 - 4, res = [];
+  const SEQ = {a:['duz','silik','kesik','kontur'], b:['duz','kesik','kontur'], c:['kilavuz','kesik','silik'], d:['duz','kontur','kesik'], e:['silik','kesik','kontur']}[Y.kseq] || ['duz','silik','kesik','kontur'];
+  for (let i = 0; i < n; i++) {
+    const base = rf.at(i); guide(ops, X0, X1, base, z);
+    const r = Y.rows[i] || {s:'bos', t:'', rep:false}, t = clean(r.t); let fits = true;
+    if (r.s !== 'bos' && t.trim()) {
+      const w = Math.max(tw(t, em, 'duz'), tw(t, em, look(r.s).f));
+      if (w > W) fits = false;
+      const cnt = r.n > 0 ? r.n : (r.rep ? 0 : 1), sep = em*0.35, fitK = Math.max(0, Math.floor((W + sep) / (w + sep))), k = cnt === 0 ? fitK : Math.min(cnt, fitK);
+      if (cnt > fitK) fits = false;
+      const styleAt = j => { if (!(r.k && k > 1 && Y.kmode === 'tur')) return r.s; const st = Math.max(0, SEQ.indexOf(r.s)), idx = st + j; return idx < SEQ.length ? SEQ[idx] : (Y.kend === 'son' ? SEQ[SEQ.length - 1] : 'bos'); };
+      const alphaAt = j => (r.k && k > 1 && Y.kmode === 'sol') ? Math.max(0.12, 1 - 0.85 * j / (k - 1)) : 1;
+      const xs = [];
+      if (cnt === 1 && k === 1) xs.push(Y.align === 'orta' ? X0 + 2 + (W - w)/2 : X0 + 2);
+      else if (k >= 1) { const kk = fitK, s2 = kk > 1 ? Math.min((W - kk*w) / (kk - 1), em*1.2) : 0, total = kk*w + (kk - 1)*s2, st0 = Y.align === 'orta' ? X0 + 2 + (W - total)/2 : X0 + 2; for (let j = 0; j < k; j++) xs.push(st0 + j*(w + s2)); }
+      xs.forEach((x, j) => { const st = styleAt(j); if (st === 'bos') return; ops.push(styled(t, x, base, em, st, alphaAt(j))); });
     }
     res.push(fits);
   }
-  return {ops, n, fits:res, em};
+  return {pages:[ops], n, fits:res};
 }
-function fit(s, em, w) { const t = tw(s, em); return t > w ? em * w / t : em; }
-function txt(s, x, y, em, f, c, a) { if (a === 'c') x -= tw(s, em)/2; return {t:'text', s, x, y, em, f, c}; }
-
-/* ---------- çiziciler ---------- */
-function png(ops) {
-  const k = 300 / 25.4, c = document.createElement('canvas'); c.width = Math.round(210 * k); c.height = Math.round(297 * k);
-  const x = c.getContext('2d'); x.scale(k, k); x.lineCap = 'butt';
-  for (const p of ops) {
-    if (p.t === 'rect') { x.fillStyle = p.f; x.fillRect(p.x, p.y, p.w, p.h); }
-    else if (p.t === 'rrect') { x.strokeStyle = p.c; x.lineWidth = p.lw; x.setLineDash([]); x.beginPath(); x.roundRect(p.x, p.y, p.w, p.h, p.r); x.stroke(); }
-    else if (p.t === 'line') { x.strokeStyle = p.c; x.lineWidth = p.lw; x.setLineDash(p.dash || []); x.beginPath(); x.moveTo(p.x1, p.y1); x.lineTo(p.x2, p.y2); x.stroke(); }
-    else if (p.t === 'text') { x.setLineDash([]); x.fillStyle = p.c; x.globalAlpha = p.a != null ? p.a : 1; x.font = p.em + 'px ' + FAM[p.f]; try { x.fontKerning = 'none'; } catch (e) {} x.textBaseline = 'alphabetic'; x.fillText(p.s, p.x, p.y); x.globalAlpha = 1; }
+function yaziFill() {
+  const Y = S.ws.yazi, n = yaziBuild().n, tr = Y.qtrace, em = EMZ(+Y.size), W = 210 - 2*(10 + (S.c.frame ? 6 : 2)) - 4, words = [];
+  for (const line of Y.qtext.split('\n').map(s => clean(s).trim().replace(/\s+/g, ' ')).filter(Boolean)) {
+    if (tw(line, em, 'duz') <= W) { words.push(line); continue; }
+    let cur = ''; for (const w of line.split(' ')) { const t = cur ? cur + ' ' + w : w; if (tw(t, em, 'duz') <= W || !cur) cur = t; else { words.push(cur); cur = w; } } if (cur) words.push(cur);
   }
-  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('PNG oluşturulamadı')), 'image/png'));
+  const rep = w => Y.qrep && tw(w, em, 'duz') < W*0.45, RN = w => (rep(w) || +Y.qn > 0) ? +Y.qn : 1, RK = () => !!Y.qk, rows = [];
+  Y.skipped = 0;
+  if (!words.length) { for (let i = 0; i < n; i++) rows.push({s:'bos', t:'', rep:false}); Y.rows = rows; return; }
+  if (Y.qpreset === 'dongu') { let i = 0; while (rows.length < n) { const w = words[i++ % words.length]; for (const s of ['duz', tr, 'bos']) if (rows.length < n) rows.push({s, t: s === 'bos' ? '' : w, rep: rep(w), n: RN(w), k: RK()}); } }
+  else {
+    const m = Y.qpreset === 'yarim' ? Math.ceil(n / 2) : n, used = Y.qpreset === 'izle' ? Math.min(words.length, m) : Math.min(words.length, Math.max(1, Math.floor(m / 2))), per = Math.max(1, Math.floor(m / used));
+    Y.skipped = words.length - used;
+    for (let i = 0; i < m; i++) { const wi = Math.min(used - 1, Math.floor(i / per)), w = words[wi], first = i === wi*per; rows.push({s: Y.qpreset === 'izle' ? tr : (first ? 'duz' : tr), t: w, rep: rep(w), n: RN(w), k: RK()}); }
+    while (rows.length < n) rows.push({s:'bos', t:'', rep:false});
+  }
+  Y.rows = rows;
 }
+function yaziRowsUI(L) {
+  const Y = S.ws.yazi; while (Y.rows.length < L.n) Y.rows.push({s:'bos', t:'', rep:false});
+  const box = $('rows'), opt = [['duz','Düz'],['kilavuz','Oklu'],['silik','Silik'],['kesik','Kesik'],['kontur','İçi boş'],['bos','Boş']];
+  if (box.children.length !== L.n) box.innerHTML = Array.from({length:L.n}, (_, i) => `<div class="r" data-i="${i}"><span>${i + 1}</span><select aria-label="${i + 1}. satır yazı türü">${opt.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select><input type="text" aria-label="${i + 1}. satır yazısı" autocomplete="off" spellcheck="false"><select class="rn" aria-label="${i + 1}. satırda tekrar sayısı"><option value="1">1</option><option value="0">Oto</option>${[2,3,4,5,6,7,8,10].map(v => `<option value="${v}">${v}×</option>`).join('')}</select><button class="kb" aria-label="${i + 1}. satırda kademeli tekrar" title="Tekrarlar kademeli değişsin">K</button></div>`).join('');
+  [...box.children].forEach((el, i) => {
+    const r = Y.rows[i], sel = el.querySelector('select'), inp = el.querySelector('input'), rn = el.querySelector('.rn'), kb = el.querySelector('.kb');
+    const nv = String(r.n > 0 ? r.n : (r.rep ? 0 : 1)); if (rn.value !== nv) rn.value = nv;
+    if (sel.value !== r.s) sel.value = r.s; if (document.activeElement !== inp && inp.value !== r.t) inp.value = r.t;
+    inp.disabled = rn.disabled = kb.disabled = r.s === 'bos'; kb.setAttribute('aria-pressed', r.k ? 'true' : 'false'); el.classList.toggle('warn', !L.fits[i]);
+  });
+}
+
+/* ================= çiziciler ================= */
+const gray = () => S.c.mode === 'sb';
 function svg(ops) {
-  let o = '<svg viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Çalışma kâğıdı önizlemesi"><rect width="210" height="297" fill="#fff"/>';
+  let o = '<svg viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Çalışma kâğıdı sayfası"><rect width="210" height="297" fill="#fff"/>';
+  const fs = (p, dflt) => ` fill="${p.f || 'none'}"${p.s ? ` stroke="${p.s}" stroke-width="${p.lw || 0.3}"` : ''}${p.dash ? ` stroke-dasharray="${p.dash.join(' ')}"` : ''}`;
   for (const p of ops) {
-    if (p.t === 'rect') o += `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="${p.f}"/>`;
-    else if (p.t === 'rrect') o += `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${p.r}" fill="none" stroke="${p.c}" stroke-width="${p.lw}"/>`;
+    if (p.t === 'rect') o += `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"${p.r ? ` rx="${p.r}"` : ''}${fs(p)}/>`;
     else if (p.t === 'line') o += `<line x1="${p.x1}" y1="${p.y1}" x2="${p.x2}" y2="${p.y2}" stroke="${p.c}" stroke-width="${p.lw}"${p.dash ? ` stroke-dasharray="${p.dash.join(' ')}"` : ''}/>`;
+    else if (p.t === 'circ') o += `<circle cx="${p.cx}" cy="${p.cy}" r="${p.r}"${fs(p)}/>`;
+    else if (p.t === 'poly') o += `<polygon points="${p.pts.map(q => q[0].toFixed(2) + ',' + q[1].toFixed(2)).join(' ')}"${fs(p)}/>`;
+    else if (p.t === 'img') o += `<image href="${EURL[p.e] || ''}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" preserveAspectRatio="xMidYMid meet"${gray() ? ' style="filter:grayscale(1)"' : ''}/>`;
     else if (p.t === 'text') o += `<text x="${p.x}" y="${p.y}" font-family="${FAM[p.f]}" font-size="${p.em}" fill="${p.c}"${p.a != null && p.a < 1 ? ` fill-opacity="${p.a}"` : ''} style="font-kerning:none;white-space:pre">${esc(p.s)}</text>`;
   }
   return o + '</svg>';
 }
+async function png(ops) {
+  const k = 300 / 25.4, c = document.createElement('canvas'); c.width = Math.round(210 * k); c.height = Math.round(297 * k);
+  const x = c.getContext('2d'); x.fillStyle = 'rgba(0,0,0,0)'; x.scale(k, k); x.lineCap = 'butt';
+  const ims = {}; for (const p of ops) if (p.t === 'img' && !ims[p.e]) ims[p.e] = await loadImg(p.e);
+  const path = p => { x.beginPath(); if (p.t === 'circ') x.arc(p.cx, p.cy, p.r, 0, 2*Math.PI); else if (p.t === 'poly') { p.pts.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath(); } else if (p.r) x.roundRect(p.x, p.y, p.w, p.h, p.r); else x.rect(p.x, p.y, p.w, p.h); };
+  for (const p of ops) {
+    x.setLineDash([]); x.globalAlpha = 1; x.filter = 'none';
+    if (p.t === 'rect' || p.t === 'circ' || p.t === 'poly') { path(p); if (p.f) { x.fillStyle = p.f; x.fill(); } if (p.s) { x.strokeStyle = p.s; x.lineWidth = p.lw || 0.3; x.setLineDash(p.dash || []); x.stroke(); } }
+    else if (p.t === 'line') { x.strokeStyle = p.c; x.lineWidth = p.lw; x.setLineDash(p.dash || []); x.beginPath(); x.moveTo(p.x1, p.y1); x.lineTo(p.x2, p.y2); x.stroke(); }
+    else if (p.t === 'img') { const im = ims[p.e]; if (im) { if (gray()) x.filter = 'grayscale(1)'; x.drawImage(im, p.x, p.y, p.w, p.h); } }
+    else if (p.t === 'text') { x.fillStyle = p.c; x.globalAlpha = p.a != null ? p.a : 1; x.font = p.em + 'px ' + FAM[p.f]; try { x.fontKerning = 'none'; } catch (e) {} x.textBaseline = 'alphabetic'; x.fillText(p.s, p.x, p.y); }
+  }
+  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('PNG oluşturulamadı')), 'image/png'));
+}
 const hex = h => { if (h.length === 4) h = '#' + [...h.slice(1)].map(c => c + c).join(''); return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); };
-function pdf(ops) {
+async function pdf(pages, title) {
   const doc = new window.jspdf.jsPDF({unit:'mm', format:'a4', compress:true});
   for (const k in F64) { doc.addFileToVFS(FILE[k], F64[k]); doc.addFont(FILE[k], FAM[k], 'normal'); }
-  doc.setProperties({title: 'Yazı çalışma kâğıdı', creator: 'Yazı Çalışma Kâğıdı'});
-  for (const p of ops) {
-    if (p.t === 'rect') { doc.setFillColor(...hex(p.f)); doc.rect(p.x, p.y, p.w, p.h, 'F'); }
-    else if (p.t === 'rrect') { doc.setDrawColor(...hex(p.c)); doc.setLineWidth(p.lw); doc.roundedRect(p.x, p.y, p.w, p.h, p.r, p.r, 'S'); }
-    else if (p.t === 'line') { doc.setDrawColor(...hex(p.c)); doc.setLineWidth(p.lw); doc.setLineDashPattern(p.dash || [], 0); doc.line(p.x1, p.y1, p.x2, p.y2); doc.setLineDashPattern([], 0); }
-    else if (p.t === 'text') { doc.setFont(FAM[p.f], 'normal'); doc.setFontSize(p.em * 72 / 25.4); doc.setTextColor(...hex(p.c)); const op = p.a != null ? p.a : 1; if (op < 1) doc.setGState(new doc.GState({opacity: op})); doc.text(p.s, p.x, p.y); if (op < 1) doc.setGState(new doc.GState({opacity: 1})); }
-  }
+  doc.setProperties({title: title || 'Çalışma kâğıdı', creator: 'Yazı Çalışma Kâğıdı'});
+  const em = new Set(); for (const ops of pages) for (const p of ops) if (p.t === 'img') em.add(p.e);
+  await rasterize([...em], gray());
+  const style = p => p.f && p.s ? 'FD' : p.f ? 'F' : 'S';
+  pages.forEach((ops, pi) => {
+    if (pi) doc.addPage('a4');
+    for (const p of ops) {
+      if (p.t === 'rect' || p.t === 'circ' || p.t === 'poly') { if (p.f) doc.setFillColor(...hex(p.f)); if (p.s) { doc.setDrawColor(...hex(p.s)); doc.setLineWidth(p.lw || 0.3); } }
+      if (p.t === 'rect') { if (!p.f && !p.s) continue; doc.setLineDashPattern(p.dash || [], 0); if (p.r) doc.roundedRect(p.x, p.y, p.w, p.h, p.r, p.r, style(p)); else doc.rect(p.x, p.y, p.w, p.h, style(p)); doc.setLineDashPattern([], 0); }
+      else if (p.t === 'circ') doc.circle(p.cx, p.cy, p.r, style(p));
+      else if (p.t === 'poly') { const d = []; for (let i = 1; i < p.pts.length; i++) d.push([p.pts[i][0] - p.pts[i-1][0], p.pts[i][1] - p.pts[i-1][1]]); doc.lines(d, p.pts[0][0], p.pts[0][1], [1, 1], style(p), true); }
+      else if (p.t === 'line') { doc.setDrawColor(...hex(p.c)); doc.setLineWidth(p.lw); doc.setLineDashPattern(p.dash || [], 0); doc.line(p.x1, p.y1, p.x2, p.y2); doc.setLineDashPattern([], 0); }
+      else if (p.t === 'img') { const r = ERAS[p.e + (gray() ? '|g' : '')]; if (r) doc.addImage(r, 'PNG', p.x, p.y, p.w, p.h, 'e' + [...p.e].map(c => c.codePointAt(0).toString(16)).join('') + (gray() ? 'g' : ''), 'FAST'); }
+      else if (p.t === 'text') { doc.setFont(FAM[p.f], 'normal'); doc.setFontSize(p.em * 72 / 25.4); doc.setTextColor(...hex(p.c)); const op = p.a != null ? p.a : 1; if (op < 1) doc.setGState(new doc.GState({opacity: op})); doc.text(p.s, p.x, p.y); if (op < 1) doc.setGState(new doc.GState({opacity: 1})); }
+    }
+  });
   return doc.output('arraybuffer');
 }
 
-/* ---------- satırlar ---------- */
-function fill() {
-  const n = layout().n, tr = S.qtrace, em = +S.size / 0.352, W = 210 - 2*(10 + (S.frame ? 6 : 2)) - 4;
-  const words = [];
-  for (const line of S.qtext.split('\n').map(s => clean(s).trim().replace(/\s+/g, ' ')).filter(Boolean)) {
-    if (tw(line, em) <= W) { words.push(line); continue; }
-    let cur = '';
-    for (const w of line.split(' ')) { const t = cur ? cur + ' ' + w : w; if (tw(t, em) <= W || !cur) cur = t; else { words.push(cur); cur = w; } }
-    if (cur) words.push(cur);
-  }
-  const rep = w => S.qrep && tw(w, em) < W*0.45;
-  const RN = w => (rep(w) || +S.qn > 0) ? +S.qn : 1, RK = () => !!S.qk;
-  const rows = [];
-  if (!words.length) { for (let i = 0; i < n; i++) rows.push({s:'bos', t:'', rep:false}); S.rows = rows; return; }
-  S.skipped = 0;
-  if (S.qpreset === 'dongu') {
-    let i = 0;
-    while (rows.length < n) { const w = words[i++ % words.length]; for (const s of ['duz', tr, 'bos']) if (rows.length < n) rows.push({s, t:s === 'bos' ? '' : w, rep:rep(w), n:RN(w), k:RK()}); }
-  } else {
-    const m = S.qpreset === 'yarim' ? Math.ceil(n / 2) : n;
-    const used = S.qpreset === 'izle' ? Math.min(words.length, m) : Math.min(words.length, Math.max(1, Math.floor(m / 2))), per = Math.max(1, Math.floor(m / used));
-    S.skipped = words.length - used;
-    for (let i = 0; i < m; i++) {
-      const wi = Math.min(used - 1, Math.floor(i / per)), w = words[wi], first = i === wi*per;
-      rows.push({s: S.qpreset === 'izle' ? tr : (first ? 'duz' : tr), t:w, rep:rep(w), n:RN(w), k:RK()});
-    }
-    while (rows.length < n) rows.push({s:'bos', t:'', rep:false});
-  }
-  S.rows = rows;
+/* ================= arayüz ================= */
+const CATS = [['tum','Tümü'],['oy','İlk okuma yazma'],['mat','Matematik']];
+let cat = 'tum', query = '';
+function listUI() {
+  $('cats').innerHTML = CATS.map(([k, l]) => `<button data-c="${k}" aria-pressed="${k === cat}">${l} <span style="opacity:.6">${k === 'tum' ? WS.length : WS.filter(w => w.cat === k).length}</span></button>`).join('');
+  const q = LO(query.trim()), items = WS.filter(w => (cat === 'tum' || w.cat === cat) && (!q || LO(w.title + ' ' + w.desc).includes(q)));
+  $('list').innerHTML = items.map(w => `<button class="it" data-id="${w.id}" aria-current="${w.id === S.sel}"><span class="ic">${w.ic}</span><span><span class="tag">${w.cat === 'oy' ? 'İlk okuma yazma' : 'Matematik'}</span><b>${esc(w.title)}</b><small>${esc(w.desc)}</small></span></button>`).join('') || '<p class="hint">Eşleşen kâğıt yok.</p>';
 }
-function rowsUI(L) {
-  while (S.rows.length < L.n) S.rows.push({s:'bos', t:'', rep:false});
-  const box = $('rows');
-  const opt = [['duz','Düz'],['silik','Silik'],['kesik','Kesik'],['nokta','Noktalı'],['kontur','İçi boş'],['bos','Boş']];
-  if (box.children.length !== L.n) {
-    box.innerHTML = Array.from({length:L.n}, (_, i) => `<div class="r" data-i="${i}"><span>${i + 1}</span><select aria-label="${i + 1}. satır yazı türü">${opt.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select><input type="text" aria-label="${i + 1}. satır yazısı" autocomplete="off" spellcheck="false"><select class="rn" aria-label="${i + 1}. satırda tekrar sayısı"><option value="1">1</option><option value="0">Oto</option>${[2,3,4,5,6,7,8,10].map(v => `<option value="${v}">${v}×</option>`).join('')}</select><button class="kb" aria-label="${i + 1}. satırda kademeli tekrar" title="Tekrarlar kademeli değişsin">K</button></div>`).join('');
-  }
-  [...box.children].forEach((el, i) => {
-    const r = S.rows[i];
-    const sel = el.querySelector('select'), inp = el.querySelector('input'), rn = el.querySelector('.rn'), kb = el.querySelector('.kb');
-    const nv = String(r.n > 0 ? r.n : (r.rep ? 0 : 1)); if (rn.value !== nv) rn.value = nv;
-    if (sel.value !== r.s) sel.value = r.s;
-    if (document.activeElement !== inp && inp.value !== r.t) inp.value = r.t;
-    inp.disabled = r.s === 'bos'; rn.disabled = r.s === 'bos'; kb.disabled = r.s === 'bos';
-    kb.setAttribute('aria-pressed', r.k ? 'true' : 'false');
-    el.classList.toggle('warn', !L.fits[i]);
-  });
+function optsUI() {
+  const w = WS.find(x => x.id === S.sel); $('wsic').textContent = w.ic; $('wst').textContent = w.title; $('wsd').textContent = w.desc; $('wscat').textContent = w.cat === 'oy' ? 'İlk okuma yazma' : 'Matematik';
+  $('yazipanel').hidden = !w.custom; $('again').hidden = !!w.custom || ['harf','rakam'].includes(w.id);
+  if (w.custom) { $('opts').innerHTML = ''; return; }
+  const o = OPTS(w.id);
+  $('opts').innerHTML = w.opts.map(d => {
+    const id = 'o_' + d.k;
+    if (d.t === 'seg') return `<label>${d.l}</label><div class="seg" data-k="${d.k}">${d.o.map(([v, l]) => `<button data-v="${v}" aria-pressed="${String(o[d.k]) === v}">${l}</button>`).join('')}</div>`;
+    if (d.t === 'sel') return `<label for="${id}">${d.l}</label><select id="${id}" data-k="${d.k}">${d.o.map(([v, l]) => `<option value="${v}"${String(o[d.k]) === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+    if (d.t === 'chk') return `<label class="chk"><input type="checkbox" data-k="${d.k}"${o[d.k] ? ' checked' : ''}> ${d.l}</label>`;
+    return '';
+  }).join('');
 }
-function segs() {
-  for (const [id, key] of [['qtrace','qtrace'],['size','size'],['ink','ink'],['align','align'],['fade','fade'],['kmode','kmode']])
-    for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.v === S[key] ? 'true' : 'false');
-  for (const b of $('band').children) b.setAttribute('aria-pressed', b.dataset.v === S.band ? 'true' : 'false');
+function commonUI() {
+  for (const id of ['school','cls','title','tlabel','teacher']) if (document.activeElement !== $(id)) $(id).value = S.c[id];
+  for (const id of ['showName','showDate','showHead','frame']) $(id).checked = !!S.c[id];
+  for (const k of ['guide','mode','fade','ink']) for (const b of $(k).children) b.setAttribute('aria-pressed', b.dataset.v === S.c[k] ? 'true' : 'false');
+  for (const b of $('band').children) b.setAttribute('aria-pressed', b.dataset.v === S.c.band ? 'true' : 'false');
+  const Y = S.ws.yazi;
+  for (const id of ['qtext']) if (document.activeElement !== $(id)) $(id).value = Y[id];
+  for (const id of ['qrep','qk','replink']) $(id).checked = !!Y[id]; for (const id of ['qpreset','qn','kseq','kend']) $(id).value = Y[id];
+  for (const [id, k] of [['qtrace','qtrace'],['ysize','size'],['kmode','kmode'],['align','align']]) for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.v === Y[k] ? 'true' : 'false');
+}
+let CUR = [];
+function build() {
+  const w = WS.find(x => x.id === S.sel);
+  if (w.custom) { const L2 = yaziBuild(); yaziRowsUI(L2); $('sizeinfo').textContent = `Bu boyutta sayfaya ${L2.n} satır sığıyor (bant ${String(S.ws.yazi.size).replace('.', ',')} mm).`; return L2.pages; }
+  const o = OPTS(w.id), R = rng((S.seed[w.id] || 1) * 7919 + 13);
+  return w.build.call(w, o, R);
 }
 function render() {
-  const L = layout();
-  $('paper').innerHTML = svg(L.ops);
-  rowsUI(L); segs();
-  $('sizeinfo').textContent = `Bu boyutta sayfaya ${L.n} satır sığıyor (sarı bant ${String(S.size).replace('.', ',')} mm).`;
-  save();
+  CUR = build();
+  const z = S.zoom || 100;
+  $('pages').innerHTML = CUR.map((ops, i) => `<div class="paper" style="max-width:${Math.round(7.6 * z)}px">${svg(ops)}</div>${CUR.length > 1 ? `<p class="pno">Sayfa ${i + 1} / ${CUR.length}</p>` : ''}`).join('');
+  $('pcount').textContent = CUR.length + ' sayfa · A4'; $('zv').textContent = z + '%';
+  commonUI(); save();
 }
+function selectWS(id) { S.sel = id; listUI(); optsUI(); render(); }
 
 /* ---------- olaylar ---------- */
 $('band').innerHTML = BANDS.map(b => `<button data-v="${b[0]}" style="background:${b[1]};${b[0] === 'yok' ? 'background-image:linear-gradient(135deg,transparent 45%,#c33 45%,#c33 55%,transparent 55%)' : ''}" aria-label="${b[2]}" title="${b[2]}"></button>`).join('');
-function syncInputs() { for (const id of ['qtext','school','cls','title','tlabel','teacher']) $(id).value = S[id];
-  for (const id of ['showName','showDate','frame','lowline','qrep','qk','replink']) $(id).checked = !!S[id]; for (const id of ['qpreset','qn','kseq','kend']) $(id).value = S[id]; }
-for (const id of ['qtext','school','cls','title','tlabel','teacher']) { $(id).addEventListener('input', e => { S[id] = e.target.value; if (id !== 'qtext') render(); else save(); }); }
-for (const id of ['showName','showDate','frame','lowline','qrep','replink']) { $(id).addEventListener('change', e => { S[id] = e.target.checked; render(); }); }
-// tekrar ayarını tüm yazılı satırlara uygula ve varsayılan olarak sakla (satırlar yeniden oluşunca da aynı kalsın)
-function linkRep(v) { S.qn = String(v); if (v === 0) S.qrep = true; for (const r of S.rows) if (r.s !== 'bos') { r.n = v; r.rep = v === 0; } $('qn').value = S.qn; $('qrep').checked = !!S.qrep; }
-function linkK(k) { S.qk = k; for (const r of S.rows) if (r.s !== 'bos') r.k = k; $('qk').checked = k; }
-$('qk').addEventListener('change', e => { S.qk = e.target.checked; if (S.replink) linkK(S.qk); render(); });
-$('qpreset').addEventListener('change', e => { S.qpreset = e.target.value; save(); });
-$('qn').addEventListener('change', e => { S.qn = e.target.value; if (S.replink) linkRep(+S.qn); render(); });
-for (const id of ['kseq','kend']) $(id).addEventListener('change', e => { S[id] = e.target.value; render(); });
-for (const [id, key] of [['qtrace','qtrace'],['size','size'],['ink','ink'],['align','align'],['band','band'],['fade','fade'],['kmode','kmode']])
-  $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[key] = b.dataset.v; if (key === 'size') { const old = S.rows; fill(); if (!S.qtext.trim()) S.rows = old; } render(); });
-$('apply').addEventListener('click', () => { fill(); render(); $('msg').textContent = S.skipped > 0 ? `Satırlar oluşturuldu; ${S.skipped} kelime bu sayfaya sığmadı (satırı küçült ya da "Sadece izleme" düzenini seç).` : 'Satırlar yeniden oluşturuldu.'; });
-$('rows').addEventListener('input', e => { const el = e.target.closest('.r'); if (!el) return; const i = +el.dataset.i, r = S.rows[i];
-  if (e.target.classList.contains('rn')) { const v = +e.target.value; r.n = v; r.rep = v === 0; if (S.replink) linkRep(v); } else if (e.target.tagName === 'SELECT') { r.s = e.target.value; } else { r.t = e.target.value; } render(); });
-$('rows').addEventListener('change', e => { if (e.target.tagName === 'SELECT') { const el = e.target.closest('.r'), r = S.rows[+el.dataset.i]; if (e.target.classList.contains('rn')) { const v = +e.target.value; r.n = v; r.rep = v === 0; if (S.replink) linkRep(v); } else r.s = e.target.value; render(); } });
-$('rows').addEventListener('click', e => { const b = e.target.closest('.kb'); if (!b) return; const r = S.rows[+b.closest('.r').dataset.i]; r.k = !r.k; if (S.replink) linkK(r.k); render(); });
-$('reset').addEventListener('click', () => { S = DEF(); syncInputs(); fill(); render(); $('msg').textContent = 'Varsayılanlara dönüldü.'; });
+$('q').addEventListener('input', e => { query = e.target.value; listUI(); });
+$('cats').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cat = b.dataset.c; listUI(); });
+$('list').addEventListener('click', e => { const b = e.target.closest('.it'); if (b) selectWS(b.dataset.id); });
+$('opts').addEventListener('click', e => { const b = e.target.closest('.seg button'); if (!b) return; const k = b.parentElement.dataset.k, o = OPTS(S.sel); o[k] = b.dataset.v; optsUI(); render(); });
+$('opts').addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return; const o = OPTS(S.sel); o[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; optsUI(); render(); });
+for (const id of ['school','cls','title','tlabel','teacher']) $(id).addEventListener('input', e => { S.c[id] = e.target.value; render(); });
+for (const id of ['showName','showDate','showHead','frame']) $(id).addEventListener('change', e => { S.c[id] = e.target.checked; render(); });
+for (const k of ['guide','mode','fade','ink','band']) $(k).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.c[k] = b.dataset.v; render(); });
+$('again').addEventListener('click', () => { S.seed[S.sel] = (S.seed[S.sel] || 1) + 1; render(); $('msg').textContent = 'Yeni örnek oluşturuldu.'; });
+$('reset').addEventListener('click', () => { if (S.sel === 'yazi') { S.ws.yazi = DEF_Y(); yaziFill(); } else delete S.ws[S.sel]; optsUI(); render(); $('msg').textContent = 'Bu kâğıdın ayarları varsayılana döndü.'; });
+$('zm').addEventListener('click', () => { S.zoom = Math.max(50, (S.zoom || 100) - 10); render(); });
+$('zp').addEventListener('click', () => { S.zoom = Math.min(160, (S.zoom || 100) + 10); render(); });
+// serbest yazı
+const Yv = () => S.ws.yazi;
+function linkRep(v) { const Y = Yv(); Y.qn = String(v); if (v === 0) Y.qrep = true; for (const r of Y.rows) if (r.s !== 'bos') { r.n = v; r.rep = v === 0; } }
+function linkK(k) { const Y = Yv(); Y.qk = k; for (const r of Y.rows) if (r.s !== 'bos') r.k = k; }
+$('qtext').addEventListener('input', e => { Yv().qtext = e.target.value; save(); });
+for (const id of ['qrep','replink']) $(id).addEventListener('change', e => { Yv()[id] = e.target.checked; render(); });
+$('qk').addEventListener('change', e => { Yv().qk = e.target.checked; if (Yv().replink) linkK(Yv().qk); render(); });
+$('qpreset').addEventListener('change', e => { Yv().qpreset = e.target.value; save(); });
+$('qn').addEventListener('change', e => { Yv().qn = e.target.value; if (Yv().replink) linkRep(+Yv().qn); render(); });
+for (const id of ['kseq','kend']) $(id).addEventListener('change', e => { Yv()[id] = e.target.value; render(); });
+for (const [id, k] of [['qtrace','qtrace'],['ysize','size'],['kmode','kmode'],['align','align']]) $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; Yv()[k] = b.dataset.v; if (k === 'size') { const old = Yv().rows; yaziFill(); if (!Yv().qtext.trim()) Yv().rows = old; } render(); });
+$('apply').addEventListener('click', () => { yaziFill(); render(); $('msg').textContent = Yv().skipped > 0 ? `Satırlar oluşturuldu; ${Yv().skipped} kelime bu sayfaya sığmadı.` : 'Satırlar yeniden oluşturuldu.'; });
+const rowEv = e => { const el = e.target.closest('.r'); if (!el) return; const r = Yv().rows[+el.dataset.i];
+  if (e.target.classList.contains('rn')) { const v = +e.target.value; r.n = v; r.rep = v === 0; if (Yv().replink) linkRep(v); } else if (e.target.tagName === 'SELECT') r.s = e.target.value; else if (e.type === 'input') r.t = e.target.value; else return; render(); };
+$('rows').addEventListener('input', rowEv); $('rows').addEventListener('change', e => { if (e.target.tagName === 'SELECT') rowEv(e); });
+$('rows').addEventListener('click', e => { const b = e.target.closest('.kb'); if (!b) return; const r = Yv().rows[+b.closest('.r').dataset.i]; r.k = !r.k; if (Yv().replink) linkK(r.k); render(); });
 
+/* ---------- kaydetme ---------- */
 let DL = null;
-const fname = () => { const b = (clean(S.rows.find(r => r.s !== 'bos' && r.t.trim())?.t || 'kagit').trim().split(' ')[0] || 'kagit'); return 'yazi-calismasi-' + b + '.pdf'; };
+const slug = () => { const w = WS.find(x => x.id === S.sel); let s = LO(w.id === 'harf' ? OPTS('harf').h + '-harfi' : w.title); return s.replace(/[çğıöşü]/g, c => ({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u'}[c])).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
 async function toBuf(data) { if (data instanceof Blob) return await data.arrayBuffer(); if (data instanceof ArrayBuffer) return data; return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength); }
-async function offer(filename, data) {
+async function offer(filename, data, open) {
   if (NL) {
     try {
       const ext = filename.split('.').pop();
       const p = await Neutralino.os.showSaveDialog('Kaydet', {defaultPath: filename, filters: [{name: ext.toUpperCase(), extensions: [ext]}]});
-      if (!p) { $('msg').textContent = 'Kaydetme iptal edildi.'; return; }
+      if (!p) { $('msg').textContent = 'Kaydetme iptal edildi.'; return false; }
       const path = /\.[a-z0-9]+$/i.test(p) ? p : p + '.' + ext;
       await Neutralino.filesystem.writeBinaryFile(path, await toBuf(data));
       $('msg').textContent = 'Kaydedildi: ' + path;
-      if (ext === 'pdf') { try { await Neutralino.os.open(path); } catch (e) {} }
-    } catch (e) { $('msg').textContent = 'Kaydedilemedi: ' + (e && (e.message || e.code) || e); }
-    return;
+      if (open) { try { await Neutralino.os.open(path); } catch (e) {} }
+      return true;
+    } catch (e) { $('msg').textContent = 'Kaydedilemedi: ' + (e && (e.message || e.code) || e); return false; }
   }
-  if (!DL) { $('msg').textContent = 'İndirme bu görünümde açık değil. Sayfayı claude.ai üzerinde kendi sekmesinde aç.'; return; }
-  try { await DL.save({filename, data}); $('msg').textContent = filename + ' kaydedildi.'; }
-  catch (e) { const c = e && e.code; $('msg').textContent = c === 'declined' ? 'İndirme iptal edildi.' : c === 'rate_limited' ? 'Bir indirme penceresi zaten açık; birazdan tekrar dene.' : c === 'host_unavailable' ? 'Bu uygulama dosya kaydedemiyor; sayfayı bir tarayıcıda ya da bilgisayarda aç.' : 'İndirilemedi (' + (c || 'bilinmeyen hata') + ').'; }
+  if (!DL) { $('msg').textContent = 'İndirme bu görünümde açık değil. Sayfayı claude.ai üzerinde kendi sekmesinde aç.'; return false; }
+  try { await DL.save({filename, data}); $('msg').textContent = filename + ' kaydedildi.'; return true; }
+  catch (e) { const c = e && e.code; $('msg').textContent = c === 'declined' ? 'İndirme iptal edildi.' : c === 'rate_limited' ? 'Bir indirme penceresi zaten açık; birazdan tekrar dene.' : c === 'host_unavailable' ? 'Bu görünüm dosya kaydedemiyor; sayfayı bir tarayıcıda ya da bilgisayarda aç.' : 'İndirilemedi (' + (c || 'bilinmeyen hata') + ').'; return false; }
 }
 $('pdf').addEventListener('click', async () => {
   if (!window.jspdf) { $('msg').textContent = 'PDF aracı yüklenemedi; internet bağlantısını kontrol edip sayfayı yenile.'; return; }
-  try { await document.fonts.ready; const buf = pdf(layout().ops); await offer(fname(), new Blob([buf], {type:'application/pdf'})); }
+  try { $('msg').textContent = 'PDF hazırlanıyor…'; await document.fonts.ready; const buf = await pdf(CUR, WS.find(x => x.id === S.sel).title); await offer(slug() + '.pdf', new Blob([buf], {type:'application/pdf'}), true); }
   catch (e) { $('msg').textContent = 'PDF oluşturulamadı: ' + (e && e.message || e); }
 });
 $('png').addEventListener('click', async () => {
-  try { await document.fonts.ready; const b = await png(layout().ops); await offer(fname().replace(/\.pdf$/, '.png'), b); }
+  try { await document.fonts.ready; for (let i = 0; i < CUR.length; i++) { const b = await png(CUR[i]); const ok = await offer(slug() + (CUR.length > 1 ? '-' + (i + 1) : '') + '.png', b); if (!ok) break; } }
   catch (e) { $('msg').textContent = 'PNG oluşturulamadı: ' + (e && e.message || e); }
 });
-$('fk').addEventListener('click', () => NL ? installFont('kesik', 'TemelYazi Kesik') : offer('TemelYazi-Kesik.ttf', b64buf(F64.kesik)));
-$('fn').addEventListener('click', () => NL ? installFont('nokta', 'TemelYazi Noktalı') : offer('TemelYazi-Noktali.ttf', b64buf(F64.nokta)));
-$('fo').addEventListener('click', () => NL ? installFont('kontur', 'TemelYazi Kontur') : offer('TemelYazi-Kontur.ttf', b64buf(F64.kontur)));
-
-async function installFont(key, name) {
+$('print').addEventListener('click', async () => { await document.fonts.ready; $('printer').innerHTML = CUR.map(ops => `<div class="pp">${svg(ops)}</div>`).join(''); setTimeout(() => window.print(), 60); });
+document.querySelectorAll('[data-font]').forEach(b => b.addEventListener('click', () => installFont(b.dataset.font)));
+async function installFont(key) {
+  if (!NL) return offer(FILE[key], b64buf(F64[key]));
   try {
-    const base = String(window.NL_PATH || '.').replace(/\//g, '\\');
-    const dir = base + '\\YaziTipleri';
-    const path = dir + '\\' + FILE[key];
-    // dosyayı her seferinde uygulamadaki güncel sürümle yaz (eski sürüm kalmasın); yazılamazsa mevcut dosya kullanılır
-    try { await Neutralino.filesystem.createDirectory(dir); } catch (e) {}
-    try { await Neutralino.filesystem.writeBinaryFile(path, b64buf(F64[key]).buffer); }
-    catch (e) { await Neutralino.filesystem.getStats(path); }
-    try {
-      // .ttf başka bir programla (ör. Word) ilişkilendirilmiş olabilir: Windows'un yazı tipi önizleyicisini doğrudan aç
-      // fontview.exe komut satırını kendisi okur ve tırnakları dosya adına katar: yol boşluksuz ve tırnaksız verilir
-      if (/\s/.test(path)) throw new Error('boşluklu yol');
-      await Neutralino.os.spawnProcess('fontview.exe ' + path);
-      $('msg').textContent = 'Windows\'un yazı tipi penceresi açıldı: üstteki "Yükle" düğmesine bas. Sonra Word\'ü kapatıp aç; listede "' + name + '" olarak çıkar.';
-    } catch (e) {
-      await Neutralino.os.open(dir);
-      $('msg').textContent = '"YaziTipleri" klasörü açıldı: ' + FILE[key] + ' dosyasına sağ tıklayıp "Yükle"yi seç. Sonra Word\'ü kapatıp aç.';
-    }
+    const base = String(window.NL_PATH || '.').replace(/\//g, '\\'), dir = base + '\\YaziTipleri';
+    let path = dir + '\\' + OTF[key];
+    try { await Neutralino.filesystem.getStats(path); }
+    catch (e) { path = dir + '\\' + FILE[key]; try { await Neutralino.filesystem.createDirectory(dir); } catch (x) {} await Neutralino.filesystem.writeBinaryFile(path, b64buf(F64[key]).buffer); }
+    try { if (/\s/.test(path)) throw new Error('boşluklu yol'); await Neutralino.os.spawnProcess('fontview.exe ' + path); $('msg').textContent = 'Windows\'un yazı tipi penceresi açıldı: üstteki "Yükle" düğmesine bas. Sonra Word\'ü kapatıp aç.'; }
+    catch (e) { await Neutralino.os.open(dir); $('msg').textContent = '"YaziTipleri" klasörü açıldı: dosyaya sağ tıklayıp "Yükle"yi seç.'; }
   } catch (e) { $('msg').textContent = 'Yazı tipi açılamadı: ' + (e && (e.message || e.code) || e); }
 }
-const APP_VERSION = '1.3.0', REPO = 'Dragnar1250/yazi-calisma-kagidi';
+
+/* ---------- kendi kendine güncelleme ---------- */
+const RAW = 'https://raw.githubusercontent.com/' + REPO + '/main/dist/';
 const vnum = v => String(v).replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
 const newer = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 let UPD = null;
-const RAW = 'https://raw.githubusercontent.com/' + REPO + '/main/dist/';
+const hexOf = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 async function checkUpdate(manual) {
   const say = t => { if (manual) $('msg').textContent = t; };
   try {
     if (manual) say('Güncellemeler denetleniyor…');
-    const r = await fetch(RAW + 'surum.json?t=' + Date.now(), {cache: 'no-store'});
+    const r = await fetch(RAW + 'guncelleme.json?t=' + Date.now(), {cache:'no-store'});
     if (!r.ok) { say('Güncelleme bilgisi alınamadı (HTTP ' + r.status + ').'); return; }
     const j = JSON.parse(await r.text());
-    if (!j || !/^YaziCalismaKagidi-Kurulum-[0-9.]+\.(exe|msi)$/.test(String(j.setup || ''))) { say('Güncelleme bilgisi okunamadı.'); return; }
+    if (!j || j.applicationId !== window.NL_APPID || !j.version || !j.data) { say('Güncelleme bilgisi okunamadı.'); return; }
     if (!newer(j.version, APP_VERSION)) { say('Güncelsin: ' + APP_VERSION + ' en son sürüm.'); return; }
-    UPD = {ver: String(j.version), url: 'https://github.com/' + REPO + '/raw/main/dist/' + j.setup, notes: String(j.notes || '')};
-    $('updtxt').textContent = 'Yeni sürüm var: ' + UPD.ver + ' (sende ' + APP_VERSION + ')' + (UPD.notes ? ' — ' + UPD.notes : '');
-    $('upd').hidden = false;
-    say('Yeni sürüm var: ' + UPD.ver + '. Aşağıdaki "Yeni sürümü indir" düğmesine bas.');
-  } catch (e) { say('Güncelleme denetlenemedi: ' + (e && (e.message || e.name) || e)); }
+    const d = j.data, notes = String(d.notes || '');
+    if (d.setup && /^YaziCalismaKagidi-Kurulum-[0-9.]+\.msi$/.test(d.setup) && d.needSetup) {   // çekirdek değiştiyse kurulum gerekir
+      UPD = {ver: j.version, url: 'https://github.com/' + REPO + '/raw/main/dist/' + d.setup, setup: true};
+      $('updtxt').textContent = 'Yeni sürüm ' + j.version + ' için kurulum gerekiyor.' + (notes ? ' ' + notes : ''); $('updbtn').textContent = 'Kurulumu indir'; $('upd').hidden = false; return;
+    }
+    say('Yeni sürüm ' + j.version + ' indiriliyor…');
+    const rr = await fetch(String(j.resourcesURL) + '?t=' + Date.now(), {cache:'no-store'});
+    if (!rr.ok) throw new Error('HTTP ' + rr.status);
+    const buf = await rr.arrayBuffer();
+    if (d.size && buf.byteLength !== d.size) throw new Error('dosya eksik indi');
+    if (d.sha256 && hexOf(await crypto.subtle.digest('SHA-256', buf)) !== d.sha256) throw new Error('dosya doğrulanamadı');
+    await Neutralino.filesystem.writeBinaryFile(window.NL_PATH + '/resources.neu', buf);
+    UPD = {ver: j.version, restart: true};
+    $('updtxt').textContent = 'Güncellendi: ' + j.version + (notes ? ' — ' + notes : '') + '. Yeni sürüm bir sonraki açılışta kendiliğinden başlar.';
+    $('updbtn').textContent = 'Şimdi yeniden başlat'; $('upd').hidden = false; say('');
+  } catch (e) { say('Güncelleme yapılamadı: ' + (e && (e.message || e.code || e.name) || e)); }
 }
 async function doUpdate() {
   if (!UPD) return;
-  try { await Neutralino.os.open(UPD.url); $('updtxt').textContent = 'Kurulum tarayıcında iniyor. İnince çalıştır; eski sürümün yerine geçer, ayarların korunur.'; }
-  catch (e) { $('updtxt').textContent = 'İndirme açılamadı: ' + (e && (e.message || e.code) || e); }
+  try { if (UPD.restart) { save(); await new Promise(r => setTimeout(r, 400)); await Neutralino.app.restartProcess(); } else { await Neutralino.os.open(UPD.url); $('updtxt').textContent = 'Kurulum tarayıcında iniyor; inince çalıştır.'; } }
+  catch (e) { $('updtxt').textContent = 'Olmadı: ' + (e && (e.message || e.code) || e) + '. Uygulamayı kapatıp açman yeterli.'; }
 }
 
-
+/* ---------- başlat ---------- */
+try { S = migrate(JSON.parse(localStorage.getItem('yck2') || localStorage.getItem('yck1') || '{}')); } catch (e) { S = migrate({}); }
 if (NL) {
-  $('print').hidden = false; document.querySelector('.top p').textContent += ' Sürüm ' + APP_VERSION + '.'; $('pdf').classList.remove('main'); $('pdf').textContent = 'PDF olarak kaydet';
-  $('fk').textContent = 'Kesik yazı tipini Word\'e yükle'; $('fn').textContent = 'Noktalı yazı tipini Word\'e yükle'; $('fo').textContent = 'İçi boş yazı tipini Word\'e yükle';
-  document.querySelector('.small').textContent = 'Word\'e yükle düğmeleri Windows\'un yazı tipi penceresini açar; orada "Yükle"ye basman yeterli. Harfler MEB TemelYazi\'den (HBY Tasarım) türetildi.';
-  $('print').addEventListener('click', () => window.print());
+  $('print').hidden = false; $('pdf').classList.remove('main'); $('pdf').textContent = 'PDF olarak kaydet';
+  $('sub').textContent += ' Sürüm ' + APP_VERSION + '.'; $('fhint').textContent = 'MEB\'in resmî TemelYazi yazı tipleri. Düğme Windows\'un yazı tipi penceresini açar; "Yükle"ye basman yeterli.';
+  for (const b of document.querySelectorAll('[data-font]')) b.textContent += ' → Word\'e yükle';
   try { Neutralino.init(); Neutralino.events.on('windowClose', () => Neutralino.app.exit()); } catch (e) {}
   let loading = false, tries = 0;
   const loadCfg = async () => {
     if (nlReady || loading) return; loading = true;
-    try { const j = await Neutralino.storage.getData('ayarlar'); S = Object.assign(DEF(), JSON.parse(j)); migrate(); syncInputs(); nlReady = true; render(); }
+    try { const j = await Neutralino.storage.getData('ayarlar'); S = migrate(JSON.parse(j)); nlReady = true; listUI(); optsUI(); if (!S.ws.yazi.rows.length) yaziFill(); render(); }
     catch (e) {
       const code = e && e.code;
-      if (code === 'NE_ST_NOSTKEX' || code === 'NE_ST_INVSTKY' || e instanceof SyntaxError || tries >= 15) { nlReady = true; render(); }   // kayıt yok: mevcut ayarlarla başla
-      else { tries++; setTimeout(() => { loading = false; loadCfg(); }, 800); return; }                                          // bağlantı henüz yok: tekrar dene
+      if (code === 'NE_ST_NOSTKEX' || code === 'NE_ST_INVSTKY' || e instanceof SyntaxError || tries >= 15) { nlReady = true; render(); }
+      else { tries++; setTimeout(() => { loading = false; loadCfg(); }, 800); return; }
     }
     loading = false;
   };
   Neutralino.events.on('ready', loadCfg); setTimeout(loadCfg, 1500);
   $('updbtn').addEventListener('click', doUpdate);
   $('chk').hidden = false; $('chk').addEventListener('click', () => checkUpdate(true));
-  setTimeout(() => checkUpdate(false), 2500);
+  setTimeout(() => checkUpdate(false), 3000);
 }
-syncInputs();
-if (!S.rows.length) fill();
-render();
+listUI(); optsUI(); if (!S.ws.yazi.rows.length) yaziFill(); render();
 document.fonts.ready.then(render);
 if (!NL) (async () => { for (let i = 0; i < 60 && !window.claude; i++) await new Promise(r => setTimeout(r, 100));
   try { DL = window.claude ? await window.claude.use('downloads') : null; } catch (e) { DL = null; }
-  if (!DL) for (const id of ['pdf','png','fk','fn','fo']) $(id).title = 'İndirme yalnız claude.ai üzerinde çalışır'; })();
-window.__test = {checkUpdate: typeof checkUpdate === 'function' ? checkUpdate : null, get UPD() { return typeof UPD !== 'undefined' ? UPD : null; }, layout, pdf, png, fill, get S() { return S; }, set S(v) { S = v; }, render};
+  if (!DL) for (const id of ['pdf','png']) $(id).title = 'İndirme yalnız claude.ai üzerinde çalışır'; })();
+window.__test = {WS, tw, get S() { return S; }, set S(v) { S = v; }, build, render, pdf, png, svg, selectWS, OPTS, yaziFill, checkUpdate, migrate, rasterize, get CUR() { return CUR; }};
 }
 </script>
 </body>

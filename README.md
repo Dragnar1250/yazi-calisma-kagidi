@@ -1,35 +1,36 @@
 # Yazı Çalışma Kâğıdı
 
-1\. sınıf için kılavuz çizgili (sarı bantlı) yazı çalışma kâğıdı hazırlayan Windows uygulaması.
-MEB TemelYazi harfleriyle düz örnek, **silik (saydam)**, **kesik**, **noktalı** ve **içi boş** izleme satırları;
-üstte okul / sınıf / öğrenci adı / tarih, altta öğretmen adı.
+1\. sınıf öğretmenleri için çalışma kâğıdı hazırlayan Windows uygulaması: **MEB 2024 (Türkiye Yüzyılı Maarif Modeli)**
+resmî TemelYazi yazı tipleri ve kılavuz çizgileriyle. Kâğıdı seç, ayarla, yazdır ya da PDF olarak kaydet.
 
 ## İndir
-[Releases](https://github.com/Dragnar1250/yazi-calisma-kagidi/releases/latest) sayfasından ya da doğrudan:
+- **[Kurulum (.msi)](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/YaziCalismaKagidi-Kurulum-2.0.0.msi)** — yönetici izni gerekmez; masaüstü ve Başlat menüsü kısayolu ekler.
+- **[Kurulumsuz (taşınabilir) zip](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/YaziCalismaKagidi-Tasinabilir-2.0.0.zip)** — klasöre çıkar, `YaziCalismaKagidi.exe`'yi çalıştır.
 
-- **[Kurulum (önerilen, .msi)](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/YaziCalismaKagidi-Kurulum-1.3.0.msi)** — yönetici izni gerekmez; masaüstü ve Başlat menüsü kısayolu ekler, "Uygulamalar" listesinden kaldırılabilir.
-- **[Kurulumsuz (taşınabilir) zip](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/YaziCalismaKagidi-Tasinabilir-1.3.0.zip)** — klasöre çıkar, `YaziCalismaKagidi.exe`'yi çalıştır.
-- Word için yazı tipleri: [Kesik](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/TemelYazi-Kesik.ttf) · [Noktalı](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/TemelYazi-Noktali.ttf) · [İçi boş](https://github.com/Dragnar1250/yazi-calisma-kagidi/raw/main/dist/TemelYazi-Kontur.ttf)
+**Kendi kendine güncellenir:** uygulama açılınca yeni sürümü denetler, uygulama dosyasını (`resources.neu`) indirip
+SHA-256 ile doğrular ve yerine yazar; kurulum indirmek gerekmez (`dist/guncelleme.json`).
 
-Yeni sürüm çıkınca uygulama haber verir; "Yeni sürümü indir" ile kurulum iner (`dist/surum.json`).
+## Kâğıtlar
+**İlk okuma yazma:** Harf yazma (oklu örnek, resim, azalan kesik izler) · Hece ve kelime yazma · Cümle yazma ·
+Görsel dikte (ipuçlu) · Eksik harfi tamamla · Serbest yazı çalışması (satır satır ayar, tekrar ve kademe).
+Kelime ve cümleler, MEB 2024 harf gruplarına göre "öğrenilen son harf"e kadar süzülür:
+a n e t i l · o k u r ı m · ü s ö y d z · ç b g c ş · p h v ğ f j.
 
-Not: Uygulama, [Neutralinojs](https://github.com/neutralinojs/neutralinojs) 6.5.0'ın **değiştirilmemiş resmi exe'sini** kullanır; uygulamanın kendisi yanındaki `resources.neu` dosyasındadır.
+**Matematik:** Rakam ve sayı yazma · Say ve yaz (nesne / onluk çerçeve) · Sayı kadar boya · Onluk ve birlik ·
+Sıra sayısı · Ritmik sayma (1'er, 2'şer, 5'er, 10'ar; ileri/geri) · Örüntü · Toplama ve çıkarma (yan yana / alt alta,
+sıfırın etkisi, eşit sayıların farkı, toplamı 10) · Verilmeyeni bulma · Eşitlik ve terazi · Büyük/küçük/eşit · Problemler.
+İsteğe bağlı cevap anahtarı sayfası, "Yeni örnek" ile yeni sorular.
 
-Windows "bilgisayarınız korundu" derse: **Ek bilgi → Yine de çalıştır** (uygulama imzasız).
+Ortak: okul / sınıf / öğrenci adı / tarih / öğretmen, MEB 2024 üç çizgili kılavuz ya da dört çizgi, bant rengi,
+renkli ya da siyah-beyaz baskı, çok sayfa, yazdır · PDF · PNG.
 
-## Özellikler
-- Hızlı doldurma: kelimeleri yaz, düzen seç (yarısı yazılı / tamamı / döngü / sadece izleme).
-- Satır satır düzenleme, satır boyunca tekrarlama, 4 satır büyüklüğü, 5 bant rengi.
-- Yazdır, PDF olarak kaydet, **şeffaf PNG** (arka planı saydam, 300 dpi).
-- Satırda kaç kez yazılacağı (gerisi öğrenciye boş kalır) ve tekrarlarda kademeli geçiş (Düz → Silik → Kesik → Noktalı ya da giderek solma).
-- Kesik / noktalı / içi boş yazı tiplerini Word'e yükleme (Windows'un yazı tipi penceresiyle).
-- Ayarlar hatırlanır; yeni sürüm çıkınca uygulama haber verir.
-
-## Yazı tipleri
-Kesik, noktalı ve içi boş yazı tipleri, MEB TTKB'nin yayımladığı **TemelYazi** (HBY Tasarım) harflerinden türetilmiştir:
-harflerin orta çizgisi çıkarılıp (`tools/skel.py`) kesik/noktalı olarak yeniden çizilir (`tools/build_fonts.py`).
+## Kaynaklar ve lisanslar
+- Yazı tipleri: MEB Talim ve Terbiye Kurulu Başkanlığı'nın 12.06.2024'te ders kitapları ve eğitim araçlarında kullanılmak
+  üzere yayımladığı **Temel Yazı** ailesi (tasarım: Hasan Basri Yılmaz). Uygulama PDF için bunların TrueType alt kümelerini taşır
+  (`src/conv.py`); harf biçimleri değiştirilmez. Özgün OTF dosyaları kurulumla `YaziTipleri` klasörüne gelir.
+- Resimler: [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT).
+- Uygulama kabuğu: [Neutralinojs](https://github.com/neutralinojs/neutralinojs) 6.5.0'ın **değiştirilmemiş resmî exe'si** (MIT).
 
 ## Derleme
-- Sayfa: `python3 tools/build_page.py` (src/app.html + yazı tipleri → index.html)
-- Uygulama paketi: [Neutralinojs](https://neutralino.js.org) 6.5.0, `neu build` → `resources.neu`; exe resmi Neutralino exe'sidir (değiştirilmez).
-- Kurulum (MSI, kullanıcıya özel): `wixl -D Version=x.y.z installer/kurulum.wxs` ardından `installer/trpatch.py` (Türkçe adlar).
+- Sayfa: `python3 src/build.py <sürüm>` (src/app.html + yazı tipleri + resimler → index.html / resources)
+- Paket: Neutralino `neu build` → `resources.neu`; kurulum: `wixl -D Version=x.y.z installer/kurulum.wxs` + `installer/trpatch.py`.

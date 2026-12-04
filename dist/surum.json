@@ -1,7 +1,7 @@
 {
-  "version": "1.3.0",
-  "size": 1548800,
-  "sha256": "f8aef9c56e7a53e0a01ee45e1ab95bde39dd5793ea40643be0a0fc34d08a96ce",
-  "notes": "Kesik/Noktalı harfler çizgilere tam oturuyor, z/v/W/M/N/A köşeleri düzeldi; Silik ince çizgi oldu; Çok küçük boy eklendi (Çok büyük kalktı); tekrar sayısı ve K tüm satırlara uygulanıp kaydediliyor.",
-  "setup": "YaziCalismaKagidi-Kurulum-1.3.0.msi"
+  "version": "2.0.0",
+  "size": 2445824,
+  "sha256": "c5c140e12ab16274e8f7100ac83d2221c2262af117007fa593f766f0aaab882c",
+  "notes": "Alfabet tarzı yeni sürüm: 18 kâğıt türü (ilk okuma yazma ve matematik), MEB'in resmî TemelYazi yazı tipleri, MEB 2024 kılavuz çizgileri; bundan sonra kendi kendine güncellenir.",
+  "setup": "YaziCalismaKagidi-Kurulum-2.0.0.msi"
 }
