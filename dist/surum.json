@@ -1,7 +1,7 @@
 {
-  "version": "2.0.2",
-  "size": 2445824,
-  "sha256": "83a188d9895a9f025837daf296905576c27783c7a60336c5e20ca58ca5de3367",
-  "notes": "Güncelleme denetimi daha hızlı ve güvenilir (GitHub önbelleğine takılmaz).",
-  "setup": "YaziCalismaKagidi-Kurulum-2.0.2.msi"
+  "version": "2.1.0",
+  "size": 2451968,
+  "sha256": "09ee31d90f8b3ef89e3fdf79360874d0e6f70aad41f291cedac61e8dbc3c58a4",
+  "notes": "Her kâğıda kendi içeriğini yazabilirsin: kelimeler, cümleler, sayılar, işlemler, problemler; başlık ve yönerge de değiştirilebilir.",
+  "setup": "YaziCalismaKagidi-Kurulum-2.1.0.msi"
 }

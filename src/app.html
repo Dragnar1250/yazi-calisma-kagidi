@@ -204,8 +204,8 @@ let S;
 function migrate(old) {
   // 1.x ayarları (tek kâğıt) -> 2.x (ortak + kâğıt başına)
   if (!old || typeof old !== 'object') old = {};
-  if (old.v === 2) { const s = old; s.c = Object.assign(DEF_C(), s.c || {}); s.ws = s.ws || {}; s.seed = s.seed || {}; s.ws.yazi = Object.assign(DEF_Y(), s.ws.yazi || {}); fixY(s.ws.yazi); if (!WS.find(w => w.id === s.sel)) s.sel = 'harf'; return s; }
-  const s = {v:2, sel: old.rows && old.rows.length ? 'yazi' : 'harf', c:DEF_C(), ws:{}, seed:{}, zoom:100};
+  if (old.v === 2) { const s = old; s.c = Object.assign(DEF_C(), s.c || {}); s.ws = s.ws || {}; s.seed = s.seed || {}; s.ws.yazi = Object.assign(DEF_Y(), s.ws.yazi || {}); fixY(s.ws.yazi); if (!WS.find(w => w.id === s.sel)) s.sel = 'yazi'; return s; }
+  const s = {v:2, sel: 'yazi', c:DEF_C(), ws:{}, seed:{}, zoom:100};
   for (const k of Object.keys(DEF_C())) if (old[k] != null) s.c[k] = old[k];
   s.c.guide = 'meb';   // MEB 2024 üç çizgili kılavuz
   if (!BANDS.find(b => b[0] === s.c.band)) s.c.band = 'sari';
@@ -252,7 +252,9 @@ function guide(ops, x0, x1, base, z) {
   if (S.c.guide === 'dort') ops.push(L(x0, base + z, x1, base + z, '#b9bdc2', 0.2));
 }
 // sayfa iskeleti: okul, başlık, ad/sınıf/tarih, kâğıt adı ve yönerge, altta öğretmen
-function page(head, sub) {
+let PO = null;   // seçili kâğıdın ayarları (kendi başlığı / yönergesi için)
+function page(head, sub, fixed) {
+  if (!fixed && PO) { if (String(PO.baslik || '').trim()) head = clean(PO.baslik).trim(); if (PO.yonerge != null && String(PO.yonerge).trim()) sub = clean(PO.yonerge).trim(); }
   const C = S.c, M = 10, P = C.frame ? 6 : 2, X0 = M + P, X1 = 210 - M - P, ops = [];
   if (C.frame) ops.push(RB(M, M, 210 - 2*M, 297 - 2*M, {r:6, s:'#8a8f96', lw:0.6}));
   let y = M + P + 6;
@@ -309,143 +311,197 @@ const IZ_OPTS = [['kesik','Kesik'],['kontur','İçi boş'],['silik','Silik']];
 const PAGES = [['1','1'],['2','2'],['3','3'],['4','4']];
 const NAMES = ['Elif','Ali','Ela','Mert','Zeynep','Can','Defne','Ömer','Ayşe','Yusuf','Ece','Kerem','Nil','Emir'];
 const gen = n => { const v = [...LO(n)].reverse().find(c => 'aeıioöuü'.includes(c)) || 'e', endV = 'aeıioöuü'.includes(LO(n).slice(-1)); const h = {a:'ı',ı:'ı',e:'i',i:'i',o:'u',u:'u',ö:'ü',ü:'ü'}[v]; return n + "'" + (endV ? 'n' : '') + h + 'n'; };
+/* ---------- kendi içeriğini okuma ---------- */
+const ITEMS = t => String(t || '').split(/\n|,/).map(s => clean(s).trim().replace(/\s+/g, ' ')).filter(Boolean);
+const LINES = t => String(t || '').split('\n').map(s => clean(s).trim().replace(/\s+/g, ' ')).filter(Boolean);
+const PARAS = t => String(t || '').split(/\n\s*\n/).map(s => clean(s.replace(/\n/g, ' ')).trim().replace(/\s+/g, ' ')).filter(Boolean);
+function NUMS(t) {
+  const out = [];
+  for (const tok of String(t || '').replace(/[–—]/g, '-').split(/[\s,;]+/).filter(Boolean)) {
+    const m = tok.match(/^(\d{1,3})-(\d{1,3})$/);
+    if (m) { let a = +m[1], b = +m[2], st = a <= b ? 1 : -1; for (let i = a; st > 0 ? i <= b : i >= b; i += st) { out.push(i); if (out.length > 400) return out; } }
+    else if (/^\d{1,3}$/.test(tok)) out.push(+tok);
+  }
+  return out;
+}
+// "7 + 5", "7 + ? = 12", "? - 3 = 4", "12 - 4 =" -> parçalar (null = kutu) ve cevap
+function EXPR(line) {
+  const tk = String(line).replace(/[−–]/g, '-').replace(/[x×]/g, '+').replace(/_+|□|\.\.\./g, '?').match(/\d+|\?|[+\-=]/g);
+  if (!tk || tk.length < 3) return null;
+  if (!tk.includes('=')) tk.push('=', '?'); else if (tk[tk.length - 1] === '=') tk.push('?');
+  const parts = tk.map(t => t === '?' ? null : (/^\d+$/.test(t) ? +t : t));
+  let ans = '';
+  const i = tk.indexOf('='), L = tk.slice(0, i), R = tk.slice(i + 1);
+  try {
+    const ev = arr => { let v = +arr[0]; for (let j = 1; j < arr.length; j += 2) v = arr[j] === '+' ? v + +arr[j + 1] : v - +arr[j + 1]; return v; };
+    const q = tk.indexOf('?');
+    if (q > i && R.length === 1 && !L.includes('?')) ans = ev(L);
+    else if (q >= 0) { for (let x = 0; x <= 999; x++) { const a = tk.map(t => t === '?' ? String(x) : t); const li = a.indexOf('='); if (ev(a.slice(0, li)) === ev(a.slice(li + 1))) { ans = x; break; } } }
+  } catch (e) {}
+  return {parts, ans: String(ans)};
+}
+const PIC = w => BANK.pics[LO(String(w).trim())] || null;
+const hasOwn = (o, k) => !!String(o[k] || '').trim();
+// her kâğıtta: kendi başlığın ve yönergen
+const HEADOPTS = (h, s) => [{k:'baslik', l:'Kâğıdın adı (boş bırakırsan: ' + h + ')', t:'txt', ph:h}, {k:'yonerge', l:'Yönerge', t:'txt', ph:s}];
 
 const WS = [
- {id:'harf', cat:'oy', ic:'✏️', title:'Harf Yazma', desc:'Seçilen harf: oklu örnek, resim ve azalan kesik izler.', head:o => o.h + ' Harfi', sub:() => 'Harfi örneğe bakarak, izleri takip ederek yaz.',
-  def:{h:'a', bicim:'ikisi', z:'8', ornek:'kilavuz', iz:'kesik', azalan:true, resim:true},
-  opts:[{k:'h', l:'Harf', t:'sel', o:LET_OPTS}, {k:'bicim', l:'Harf biçimi', t:'seg', o:[['kucuk','Küçük'],['buyuk','Büyük'],['ikisi','İkisi (2 sayfa)']]},
+ {id:'yazi', cat:'oy', ic:'🖊️', title:'Kendi Yazım (Serbest Yazı)', desc:'Kendi kelime ve cümlelerin; her satırı tek tek ayarla, tekrar ve kademe.', head:() => '', custom:true},
+ {id:'harf', cat:'oy', ic:'✏️', title:'Harf Yazma', desc:'Harf ya da kendi hecen: oklu örnek, resim, azalan kesik izler.', head:o => o.h + ' Harfi', sub:() => 'Harfi örneğe bakarak, izleri takip ederek yaz.',
+  def:{h:'a', ozel:'', kelime:'', bicim:'ikisi', z:'8', ornek:'kilavuz', iz:'kesik', azalan:true, resim:true},
+  opts:[{k:'h', l:'Harf', t:'sel', o:LET_OPTS}, {k:'ozel', l:'Ya da kendi yazdığın harf / hece', t:'txt', ph:'ör. Aa, ba, la, Ali'}, {k:'kelime', l:'Örnek kelime (resim kütüphanede varsa eklenir)', t:'txt', ph:'harfin kelimesi'},
+        {k:'bicim', l:'Harf biçimi', t:'seg', o:[['kucuk','Küçük'],['buyuk','Büyük'],['ikisi','İkisi (2 sayfa)']]},
         {k:'z', l:'Satır büyüklüğü', t:'seg', o:Z_OPTS}, {k:'ornek', l:'Örnek harf', t:'seg', o:[['kilavuz','Oklu (yazılış yönü)'],['duz','Düz']]},
-        {k:'iz', l:'İz yazısı', t:'seg', o:IZ_OPTS}, {k:'azalan', l:'İzler satır satır azalsın', t:'chk'}, {k:'resim', l:'Resim ve örnek kelime', t:'chk'}],
+        {k:'iz', l:'İz yazısı', t:'seg', o:IZ_OPTS}, {k:'azalan', l:'İzler satır satır azalsın', t:'chk'}, {k:'resim', l:'Büyük örnek, resim ve kelime', t:'chk'}],
   build(o) {
-    const cases = o.bicim === 'ikisi' ? ['k','b'] : [o.bicim === 'buyuk' ? 'b' : 'k'], out = [], word = BANK.letter[o.h];
-    for (const cs of cases) {
-      const ch = cs === 'b' ? UP(o.h) : o.h, P = page(UP(o.h) + ' ' + o.h + ' Harfi', 'Harfi örneğe bakarak, izleri takip ederek yaz.'), ops = P.ops;
+    const own = clean(o.ozel || '').trim(), word = clean(o.kelime || '').trim() || (own ? '' : BANK.letter[o.h]);
+    const units = own ? [own] : (o.bicim === 'ikisi' ? [o.h, UP(o.h)] : [o.bicim === 'buyuk' ? UP(o.h) : o.h]), out = [];
+    for (const ch of units) {
+      const big = own ? own : UP(o.h) + ' ' + o.h, P = page(own ? own : UP(o.h) + ' ' + o.h + ' Harfi', 'Harfi örneğe bakarak, izleri takip ederek yaz.'), ops = P.ops;
       let y = P.y;
       if (o.resim) {
-        const bigEm = 26 / 0.7, bx = P.X0 + 4;
-        ops.push(T(UP(o.h), bx, y + 26, bigEm, 'kilavuz')); ops.push(T(o.h, bx + tw(UP(o.h), bigEm, 'kilavuz') + 5, y + 26, bigEm, 'kilavuz'));
-        if (word) { const e = BANK.pics[word]; if (e) ops.push(IMG(e, P.X1 - 70, y, 28)); const we = EMZ(5.2), ws = cs === 'b' ? UP(word) : word; ops.push(T(ws, P.X1 - 38, y + 18, fitEm(ws, we, 36, 'duz'), 'duz')); }
+        const bigEm = Math.min(26 / 0.7, EMZ(13) * 0 + 26 / 0.7), bx = P.X0 + 4, e = fitEm(big, bigEm, (P.X1 - P.X0) * 0.5, 'kilavuz');
+        ops.push(T(big, bx, y + 26, e, 'kilavuz'));
+        if (word) { const pe = PIC(word); if (pe) ops.push(IMG(pe, P.X1 - 70, y, 28)); const ws = ch === UP(ch) && !own && ch !== LO(ch) ? UP(word) : word; ops.push(T(ws, P.X1 - 38, y + 18, fitEm(ws, EMZ(5.2), pe ? 36 : 70, 'duz'), 'duz', '#111')); }
         y += 34;
       }
       const z = +o.z, em = EMZ(z), rf = rowsFit(y + 2*z, P.bottom, 3*z, Math.max(2.2, 0.38*z));
-      const w = Math.max(tw(ch, em, 'duz'), tw(ch, em, 'kesik'), tw(ch, em, 'kilavuz'));
-      const W = P.X1 - P.X0 - 4, k = Math.max(2, Math.floor(W / (w + Math.max(em*0.55, 4)))), pitch = W / k;
+      const W = P.X1 - P.X0 - 4, emU = Math.min(em, em * W / (Math.max(tw(ch, em, 'duz'), tw(ch, em, 'kesik'), tw(ch, em, 'kilavuz')) * 1.05 || 1));
+      const w = Math.max(tw(ch, emU, 'duz'), tw(ch, emU, 'kesik'), tw(ch, emU, 'kilavuz'));
+      const k = Math.max(1, Math.floor(W / (w + Math.max(emU*0.55, 4)))), pitch = W / k;
       for (let i = 0; i < rf.n; i++) {
         const base = rf.at(i); guide(ops, P.X0, P.X1, base, z);
         const n = i === 0 ? k : (o.azalan ? Math.max(0, k - i + 1) : (i >= rf.n - 2 ? 0 : k));
-        for (let j = 0; j < n; j++) { const st = i === 0 && j === 0 ? (o.ornek === 'kilavuz' ? 'kilavuz' : 'duz') : o.iz; ops.push(styled(ch, P.X0 + 2 + j*pitch + (pitch - w)/2*0, base, em, st)); }
+        for (let j = 0; j < n; j++) { const st = i === 0 && j === 0 ? (o.ornek === 'kilavuz' ? 'kilavuz' : 'duz') : o.iz; ops.push(styled(ch, P.X0 + 2 + j*pitch, base, emU, st)); }
       }
       out.push(ops);
     }
     return out;
   }},
- {id:'hece', cat:'oy', ic:'🔤', title:'Hece ve Kelime Yazma', desc:'Öğrenilen harflerle hece ve kelimeler; örnek, iz ve boş satır.', head:() => 'Hece ve Kelime Yazma', sub:() => 'Örneğe bak, izleri takip et, sonra kendin yaz.',
-  def:{son:'l', tur:'karisik', z:'6.5', iz:'kesik', bos:true, sayfa:'1'},
-  opts:[{k:'son', l:'Öğrenilen son harf', t:'sel', o:SON_OPTS}, {k:'tur', l:'İçerik', t:'seg', o:[['hece','Hece'],['kelime','Kelime'],['karisik','Karışık']]},
-        {k:'z', l:'Satır büyüklüğü', t:'seg', o:Z_OPTS.slice(0,3)}, {k:'iz', l:'İz yazısı', t:'seg', o:IZ_OPTS}, {k:'bos', l:'Her örnekten sonra boş satır', t:'chk'}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}],
+ {id:'hece', cat:'oy', ic:'🔤', title:'Hece ve Kelime Yazma', desc:'Kendi hece ve kelimelerin ya da öğrenilen harflerden hazır liste.', head:() => 'Hece ve Kelime Yazma', sub:() => 'Örneğe bak, izleri takip et, sonra kendin yaz.',
+  def:{liste:'', son:'l', tur:'karisik', z:'6.5', iz:'kesik', bos:true, sayfa:'1'},
+  opts:[{k:'liste', l:'Kendi hece ve kelimelerin (her satıra ya da virgülle)', t:'area', ph:'ör.\nla, le, li\nlale\nnane\nanne', h:'Boş bırakırsan aşağıdaki harflere göre hazır liste gelir. Yazdıkların sırayla kullanılır; sayfa sığmazsa yeni sayfa eklenir.'},
+        {k:'son', l:'Öğrenilen son harf (hazır liste için)', t:'sel', o:SON_OPTS, show:o => !hasOwn(o, 'liste')}, {k:'tur', l:'Hazır listede', t:'seg', o:[['hece','Hece'],['kelime','Kelime'],['karisik','Karışık']], show:o => !hasOwn(o, 'liste')},
+        {k:'z', l:'Satır büyüklüğü', t:'seg', o:Z_OPTS.slice(0,3)}, {k:'iz', l:'İz yazısı', t:'seg', o:IZ_OPTS}, {k:'bos', l:'Her örnekten sonra boş satır', t:'chk'}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES, show:o => !hasOwn(o, 'liste')}],
   build(o, R) {
-    const set = learned(o.son), V = [...set].filter(c => 'aeıioöuü'.includes(c)), K = [...set].filter(c => !'aeıioöuü'.includes(c));
-    const hece = []; for (const k of K) for (const v of V) { hece.push(k + v); if (!['am'].includes(v + k)) hece.push(v + k); }
-    const words = BANK.words.filter(w => okLetters(w, set));
-    let pool = o.tur === 'hece' ? hece : o.tur === 'kelime' ? (words.length ? words : hece) : shuf(R, words).slice(0, 40).concat(shuf(R, hece).slice(0, 24));
-    pool = shuf(R, [...new Set(pool)]);
+    const own = ITEMS(o.liste);
+    let pool;
+    if (own.length) pool = own;
+    else {
+      const set = learned(o.son), V = [...set].filter(c => 'aeıioöuü'.includes(c)), K = [...set].filter(c => !'aeıioöuü'.includes(c));
+      const hece = []; for (const k of K) for (const v of V) { hece.push(k + v); if (!['am'].includes(v + k)) hece.push(v + k); }
+      const words = BANK.words.filter(w => okLetters(w, set));
+      pool = o.tur === 'hece' ? hece : o.tur === 'kelime' ? (words.length ? words : hece) : shuf(R, words).slice(0, 40).concat(shuf(R, hece).slice(0, 24));
+      pool = shuf(R, [...new Set(pool)]);
+    }
     const out = []; let pi = 0;
-    for (let p = 0; p < +o.sayfa; p++) {
+    for (let p = 0; p < (own.length ? 12 : +o.sayfa); p++) {
+      if (own.length && pi >= own.length) break;
       const P = page('Hece ve Kelime Yazma', 'Örneğe bak, izleri takip et, sonra kendin yaz.'), ops = P.ops, z = +o.z, em = EMZ(z);
-      const rf = rowsFit(P.y + 2*z, P.bottom, 3*z, Math.max(2.2, 0.38*z));
+      const rf = rowsFit(P.y + 2*z, P.bottom, 3*z, Math.max(2.2, 0.38*z)), per = o.bos ? 3 : 2;
+      let cur = null;
       for (let i = 0; i < rf.n; i++) {
         const base = rf.at(i); guide(ops, P.X0, P.X1, base, z);
-        const kind = o.bos ? i % 3 : i % 2;   // 0 örnek+iz, 1 iz, 2 boş
-        if (kind === 0) pi++;
-        if (kind === 2 || !pool.length) continue;
-        const s = pool[(pi - 1 + pool.length) % pool.length];
-        fillRow(ops, s, P.X0 + 2, P.X1 - 2, base, em, kind === 0 ? 'duz' : o.iz, o.iz);
+        const kind = i % per;   // 0 örnek+iz, 1 iz, 2 boş
+        if (kind === 0) { cur = (own.length && pi >= own.length) || !pool.length || (own.length && rf.n - i < 2) ? null : pool[pi++ % pool.length]; }
+        if (kind === 2 || !cur) continue;
+        fillRow(ops, cur, P.X0 + 2, P.X1 - 2, base, fitEm(cur, em, P.X1 - P.X0 - 4, 'duz'), kind === 0 ? 'duz' : o.iz, o.iz);
       }
       out.push(ops);
     }
-    return out;
+    return out.length ? out : [page('Hece ve Kelime Yazma', '').ops];
   }},
- {id:'cumle', cat:'oy', ic:'📝', title:'Cümle Yazma', desc:'Öğrenilen harflerle kısa cümleler: örnek, iz, boş satır.', head:() => 'Cümle Yazma', sub:() => 'Cümleyi oku, izleri takip ederek yaz, sonra kendin yaz.',
-  def:{son:'z', duzen:'3', z:'5', iz:'kesik', sayfa:'1'},
-  opts:[{k:'son', l:'Öğrenilen son harf', t:'sel', o:SON_OPTS}, {k:'duzen', l:'Her cümle için', t:'seg', o:[['3','Örnek, iz, boş'],['2','Örnek, boş'],['i','İz, iz, boş']]},
-        {k:'z', l:'Satır büyüklüğü', t:'seg', o:[['4','Çok küçük'],['5','Küçük'],['6.5','Orta']]}, {k:'iz', l:'İz yazısı', t:'seg', o:IZ_OPTS}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}],
+ {id:'cumle', cat:'oy', ic:'📝', title:'Cümle Yazma', desc:'Kendi cümlelerin ya da öğrenilen harflerle hazır cümleler.', head:() => 'Cümle Yazma', sub:() => 'Cümleyi oku, izleri takip ederek yaz, sonra kendin yaz.',
+  def:{liste:'', son:'z', duzen:'3', z:'5', iz:'kesik', sayfa:'1'},
+  opts:[{k:'liste', l:'Kendi cümlelerin (her satıra bir cümle)', t:'area', ph:'ör.\nEla okula gitti.\nAnnem bana elma aldı.', h:'Boş bırakırsan öğrenilen harflere göre hazır cümleler gelir. Uzun cümle satıra sığacak kadar küçülür.'},
+        {k:'son', l:'Öğrenilen son harf (hazır cümleler için)', t:'sel', o:SON_OPTS, show:o => !hasOwn(o, 'liste')}, {k:'duzen', l:'Her cümle için', t:'seg', o:[['3','Örnek, iz, boş'],['2','Örnek, boş'],['i','İz, iz, boş'],['1','Örnek, iz']]},
+        {k:'z', l:'Satır büyüklüğü', t:'seg', o:[['4','Çok küçük'],['5','Küçük'],['6.5','Orta']]}, {k:'iz', l:'İz yazısı', t:'seg', o:IZ_OPTS}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES, show:o => !hasOwn(o, 'liste')}],
   build(o, R) {
-    const set = learned(o.son); let sents = shuf(R, BANK.sent.filter(s => okLetters(s, set)));
+    const own = LINES(o.liste), set = learned(o.son), sents = own.length ? own : shuf(R, BANK.sent.filter(s => okLetters(s, set)));
     const out = []; let si = 0;
-    const seq = o.duzen === '3' ? ['duz', o.iz, 'bos'] : o.duzen === '2' ? ['duz', 'bos'] : [o.iz, o.iz, 'bos'];
-    for (let p = 0; p < +o.sayfa; p++) {
-      const P = page('Cümle Yazma', sents.length ? 'Cümleyi oku, izleri takip ederek yaz, sonra kendin yaz.' : 'Bu harflerle henüz cümle yok: öğrenilen son harfi ilerlet.'), ops = P.ops, z = +o.z, em = EMZ(z);
+    const seq = o.duzen === '3' ? ['duz', o.iz, 'bos'] : o.duzen === '2' ? ['duz', 'bos'] : o.duzen === '1' ? ['duz', o.iz] : [o.iz, o.iz, 'bos'];
+    for (let p = 0; p < (own.length ? 12 : +o.sayfa); p++) {
+      if (own.length && si >= own.length) break;
+      const P = page('Cümle Yazma', sents.length ? 'Cümleyi oku, izleri takip ederek yaz, sonra kendin yaz.' : 'Bu harflerle henüz cümle yok: öğrenilen son harfi ilerlet ya da kendi cümleni yaz.'), ops = P.ops, z = +o.z, em = EMZ(z);
       const rf = rowsFit(P.y + 2*z, P.bottom, 3*z, Math.max(2.2, 0.38*z));
       let cur = '';
       for (let i = 0; i < rf.n; i++) {
         const base = rf.at(i), kind = seq[i % seq.length]; guide(ops, P.X0, P.X1, base, z);
-        if (i % seq.length === 0) cur = sents.length ? sents[si++ % sents.length] : '';
+        if (i % seq.length === 0) cur = !sents.length || (own.length && (si >= own.length || rf.n - i < Math.min(2, seq.length))) ? '' : sents[si++ % sents.length];
         if (kind === 'bos' || !cur) continue;
-        const e = fitEm(cur, em, P.X1 - P.X0 - 4, 'duz'); ops.push(styled(cur, P.X0 + 2, base, e, kind));
+        ops.push(styled(cur, P.X0 + 2, base, fitEm(cur, em, P.X1 - P.X0 - 4, 'duz'), kind));
       }
       out.push(ops);
     }
     return out;
   }},
- {id:'dikte', cat:'oy', ic:'🖼️', title:'Görsel Dikte', desc:'Resimlerin adlarını kılavuz satırlara yazma; ipucu seçmeli.', head:() => 'Görsel Dikte', sub:() => 'Resimlerin adlarını yanındaki satıra yaz.',
-  def:{son:'j', ipucu:'yok', z:'6.5', sayfa:'1'},
-  opts:[{k:'son', l:'Öğrenilen son harf', t:'sel', o:SON_OPTS}, {k:'ipucu', l:'İpucu', t:'seg', o:[['yok','Yok'],['ilk','İlk harf'],['iz','Kelime silik'],['say','Harf sayısı']]},
-        {k:'z', l:'Satır büyüklüğü', t:'seg', o:Z_OPTS.slice(0,3)}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}],
+ {id:'dikte', cat:'oy', ic:'🖼️', title:'Görsel Dikte', desc:'Resimlerin adlarını yazma; kendi kelimelerin, ipucu seçmeli.', head:() => 'Görsel Dikte', sub:() => 'Resimlerin adlarını yanındaki satıra yaz.',
+  def:{liste:'', son:'j', ipucu:'yok', z:'6.5', sayfa:'1'},
+  opts:[{k:'liste', l:'Kendi kelimelerin (her satıra ya da virgülle)', t:'area', ph:'ör. elma, kedi, araba', h:'Resmi kütüphanede olan kelimeler resimli çıkar; olmayanlar için boş çerçeve konur (resmi öğrenci çizer). Boş bırakırsan öğrenilen harflere göre hazır liste gelir.'},
+        {k:'son', l:'Öğrenilen son harf (hazır liste için)', t:'sel', o:SON_OPTS, show:o => !hasOwn(o, 'liste')}, {k:'ipucu', l:'İpucu', t:'seg', o:[['yok','Yok'],['ilk','İlk harf'],['iz','Kelime silik'],['say','Harf sayısı']]},
+        {k:'z', l:'Satır büyüklüğü', t:'seg', o:Z_OPTS.slice(0,3)}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES, show:o => !hasOwn(o, 'liste')}],
   build(o, R) {
-    const set = learned(o.son), items = shuf(R, BANK.picList.filter(([w]) => okLetters(w, set)));
+    const own = ITEMS(o.liste).map(w => [w, PIC(w)]), set = learned(o.son), items = own.length ? own : shuf(R, BANK.picList.filter(([w]) => okLetters(w, set)));
     const out = []; let k = 0;
-    for (let p = 0; p < +o.sayfa; p++) {
-      const P = page('Görsel Dikte', items.length ? 'Resimlerin adlarını yanındaki satıra yaz.' : 'Bu harflerle resimli kelime yok: öğrenilen son harfi ilerlet.'), ops = P.ops, z = +o.z, em = EMZ(z);
+    for (let p = 0; p < (own.length ? 12 : +o.sayfa); p++) {
+      if (own.length && k >= own.length) break;
+      const P = page('Görsel Dikte', items.length ? 'Resimlerin adlarını yanındaki satıra yaz.' : 'Bu harflerle resimli kelime yok: öğrenilen son harfi ilerlet ya da kendi kelimelerini yaz.'), ops = P.ops, z = +o.z, em = EMZ(z);
       const h = Math.max(3*z + 2, 24), rf = rowsFit(P.y, P.bottom, h, 4);
       for (let i = 0; i < rf.n && items.length; i++) {
+        if (own.length && k >= own.length) break;
         const [w, e] = items[k++ % items.length], top = rf.at(i), box = Math.min(h, 26);
-        ops.push(RB(P.X0, top, box, box, {r:3, s:'#c9ccd1', lw:0.3})); ops.push(IMG(e, P.X0 + 2, top + 2, box - 4));
+        ops.push(RB(P.X0, top, box, box, {r:3, s:'#c9ccd1', lw:0.3})); if (e) ops.push(IMG(e, P.X0 + 2, top + 2, box - 4));
         const base = top + box/2 + z, x0 = P.X0 + box + 5;
         guide(ops, x0, P.X1, base, z);
-        if (o.ipucu === 'ilk') ops.push(styled(w[0], x0 + 2, base, em, 'kesik'));
-        else if (o.ipucu === 'iz') ops.push(styled(w, x0 + 2, base, em, 'silik'));
-        else if (o.ipucu === 'say') { const n = [...w].length, cw = Math.min(10, (P.X1 - x0 - 4) / n); for (let j = 0; j < n; j++) ops.push(L(x0 + 2 + j*cw, base + 2, x0 + 2 + j*cw + cw - 1.6, base + 2, '#555', 0.4)); }
+        const we = fitEm(w, em, P.X1 - x0 - 4, 'duz');
+        if (o.ipucu === 'ilk') ops.push(styled([...w][0], x0 + 2, base, we, 'kesik'));
+        else if (o.ipucu === 'iz') ops.push(styled(w, x0 + 2, base, we, 'silik'));
+        else if (o.ipucu === 'say') { const n = [...w].filter(c => c !== ' ').length, cw = Math.min(10, (P.X1 - x0 - 4) / n); for (let j = 0; j < n; j++) ops.push(L(x0 + 2 + j*cw, base + 2, x0 + 2 + j*cw + cw - 1.6, base + 2, '#555', 0.4)); }
       }
       out.push(ops);
     }
     return out;
   }},
- {id:'eksik', cat:'oy', ic:'🧩', title:'Eksik Harfi Tamamla', desc:'Resimli kelimelerde boş bırakılan harfi yazma.', head:() => 'Eksik Harfi Tamamla', sub:() => 'Resme bak, kelimedeki eksik harfi kutuya yaz.',
-  def:{son:'j', yer:'rastgele', iki:false, sayfa:'1'},
-  opts:[{k:'son', l:'Öğrenilen son harf', t:'sel', o:SON_OPTS}, {k:'yer', l:'Eksik harf', t:'seg', o:[['ilk','İlk harf'],['son','Son harf'],['rastgele','Rastgele']]},
-        {k:'iki', l:'Uzun kelimelerde iki harf eksik', t:'chk'}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}],
+ {id:'eksik', cat:'oy', ic:'🧩', title:'Eksik Harfi Tamamla', desc:'Kelimelerde boş bırakılan harfi yazma; hangi harfin eksik olacağını sen seç.', head:() => 'Eksik Harfi Tamamla', sub:() => 'Resme bak, kelimedeki eksik harfi kutuya yaz.',
+  def:{liste:'', son:'j', yer:'rastgele', iki:false, sayfa:'1'},
+  opts:[{k:'liste', l:'Kendi kelimelerin', t:'area', ph:'ör.\ne[l]ma\nk[e]di\naraba', h:'Eksik olacak harfi köşeli paranteze al: e[l]ma. Parantez yoksa aşağıdaki kurala göre seçilir. Resmi kütüphanede olan kelimeler resimli çıkar.'},
+        {k:'son', l:'Öğrenilen son harf (hazır liste için)', t:'sel', o:SON_OPTS, show:o => !hasOwn(o, 'liste')}, {k:'yer', l:'Eksik harf', t:'seg', o:[['ilk','İlk harf'],['son','Son harf'],['rastgele','Rastgele']]},
+        {k:'iki', l:'Uzun kelimelerde iki harf eksik', t:'chk'}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES, show:o => !hasOwn(o, 'liste')}],
   build(o, R) {
-    const set = learned(o.son), items = shuf(R, BANK.picList.filter(([w]) => okLetters(w, set) && w.length >= 2)); const out = [], keys = []; let k = 0;
-    for (let p = 0; p < +o.sayfa; p++) {
+    const own = String(o.liste || '').split(/\n|,/).map(s => s.trim()).filter(Boolean).map(raw => { const miss = []; let w = ''; const re = /\[([^\]]+)\]|([^[\]])/g; let m; while ((m = re.exec(raw))) { if (m[1]) for (const c of m[1]) { miss.push([...w].length); w += c; } else w += m[2]; } w = clean(w).trim(); return [w, PIC(w), miss]; }).filter(x => x[0]);
+    const set = learned(o.son), items = own.length ? own : shuf(R, BANK.picList.filter(([w]) => okLetters(w, set) && w.length >= 2)); const out = []; let k = 0;
+    for (let p = 0; p < (own.length ? 12 : +o.sayfa); p++) {
+      if (own.length && k >= own.length) break;
       const P = page('Eksik Harfi Tamamla', 'Resme bak, kelimedeki eksik harfi kutuya yaz.'), ops = P.ops, z = 7, em = EMZ(z);
       const cols = 2, cw = (P.X1 - P.X0) / cols, h = 30, rf = rowsFit(P.y, P.bottom, h, 4);
       for (let i = 0; i < rf.n * cols && items.length; i++) {
-        const [w, e] = items[k++ % items.length], cx = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols));
-        ops.push(IMG(e, cx + 1, top + 1, 24));
-        const ch = [...w]; let miss = o.yer === 'ilk' ? [0] : o.yer === 'son' ? [ch.length - 1] : [ri(R, 0, ch.length - 1)];
-        if (o.iki && ch.length >= 5) { let m2 = ri(R, 0, ch.length - 1); while (miss.includes(m2)) m2 = (m2 + 1) % ch.length; miss.push(m2); }
+        if (own.length && k >= own.length) break;
+        const it = items[k++ % items.length], w = it[0], e = it[1], cx = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols));
+        if (e) ops.push(IMG(e, cx + 1, top + 1, 24)); else ops.push(RB(cx + 1, top + 1, 24, 24, {r:3, s:'#c9ccd1', lw:0.3}));
+        const ch = [...w]; let miss = it[2] && it[2].length ? it[2].slice() : (o.yer === 'ilk' ? [0] : o.yer === 'son' ? [ch.length - 1] : [ri(R, 0, ch.length - 1)]);
+        if (!(it[2] && it[2].length) && o.iki && ch.length >= 5) { let m2 = ri(R, 0, ch.length - 1); while (miss.includes(m2)) m2 = (m2 + 1) % ch.length; miss.push(m2); }
         let x = cx + 29; const base = top + 20, e2 = Math.min(em, em * (cw - 33) / (tw(w, em, 'duz') + miss.length * (em * 0.42 + 3.2)));
         for (let j = 0; j < ch.length; j++) {
           const lw = tw(ch[j], e2, 'duz');
-          if (miss.includes(j)) { const bw = Math.max(lw, e2 * 0.42) + 2.4; ops.push(RB(x, base - 0.705*e2 - 1.4, bw, 0.705*e2 + 2.6, {r:1.2, s:'#555', lw:0.35, dash:[0.9,0.7]})); x += bw + 0.8; }
-          else { ops.push(T(ch[j], x, base, e2, 'duz')); x += lw; }
+          if (miss.includes(j) && ch[j] !== ' ') { const bw = Math.max(lw, e2 * 0.42) + 2.4; ops.push(RB(x, base - 0.705*e2 - 1.4, bw, 0.705*e2 + 2.6, {r:1.2, s:'#555', lw:0.35, dash:[0.9,0.7]})); x += bw + 0.8; }
+          else { if (ch[j] !== ' ') ops.push(T(ch[j], x, base, e2, 'duz')); x += lw; }
         }
       }
       out.push(ops);
     }
     return out;
   }},
- {id:'yazi', cat:'oy', ic:'🖊️', title:'Serbest Yazı Çalışması', desc:'Kendi kelimelerin; her satırı tek tek ayarla, tekrar ve kademe.', head:() => '', custom:true},
  // ---------------- matematik ----------------
- {id:'rakam', cat:'mat', ic:'🔢', title:'Rakam ve Sayı Yazma', desc:'0–20 arası rakam ve sayılar: oklu örnek, kesik iz.', head:() => 'Rakam ve Sayı Yazma', sub:() => 'Örneğe bakarak izleri takip et, sonra kendin yaz.',
-  def:{bas:'0', bit:'9', z:'8', ornek:'kilavuz', iz:'kesik', satir:'1'},
-  opts:[{k:'bas', l:'Başlangıç', t:'sel', o:Array.from({length:21}, (_, i) => [String(i), String(i)])}, {k:'bit', l:'Bitiş', t:'sel', o:Array.from({length:21}, (_, i) => [String(i), String(i)])},
+ {id:'rakam', cat:'mat', ic:'🔢', title:'Rakam ve Sayı Yazma', desc:'Seçtiğin rakam ve sayılar: oklu örnek, kesik iz.', head:() => 'Rakam ve Sayı Yazma', sub:() => 'Örneğe bakarak izleri takip et, sonra kendin yaz.',
+  def:{liste:'', bas:'0', bit:'9', z:'8', ornek:'kilavuz', iz:'kesik', satir:'1'},
+  opts:[{k:'liste', l:'Kendi sayıların', t:'txt', ph:'ör. 3, 5, 10-15, 20', h:'Boş bırakırsan aşağıdaki aralık kullanılır. Aralık için tire: 10-15.'},
+        {k:'bas', l:'Başlangıç', t:'sel', o:Array.from({length:21}, (_, i) => [String(i), String(i)]), show:o => !hasOwn(o, 'liste')}, {k:'bit', l:'Bitiş', t:'sel', o:Array.from({length:21}, (_, i) => [String(i), String(i)]), show:o => !hasOwn(o, 'liste')},
         {k:'z', l:'Satır büyüklüğü', t:'seg', o:Z_OPTS}, {k:'ornek', l:'Örnek', t:'seg', o:[['kilavuz','Oklu'],['duz','Düz']]}, {k:'iz', l:'İz yazısı', t:'seg', o:IZ_OPTS}, {k:'satir', l:'Her sayı için satır', t:'seg', o:[['1','1'],['2','2 (iz + boş)']]}],
   build(o) {
-    let a = +o.bas, b = +o.bit; if (b < a) [a, b] = [b, a];
-    const nums = []; for (let i = a; i <= b; i++) nums.push(String(i));
+    let nums = NUMS(o.liste).map(String);
+    if (!nums.length) { let a = +o.bas, b = +o.bit; if (b < a) [a, b] = [b, a]; for (let i = a; i <= b; i++) nums.push(String(i)); }
     const out = []; let k = 0, guard = 0;
-    while (k < nums.length && guard++ < 12) {
+    while (k < nums.length && guard++ < 20) {
       const P = page('Rakam ve Sayı Yazma', 'Örneğe bakarak izleri takip et, sonra kendin yaz.'), ops = P.ops, z = +o.z, em = EMZ(z);
       const rf = rowsFit(P.y + 2*z, P.bottom, 3*z, Math.max(2.2, 0.38*z));
       for (let i = 0; i < rf.n; i++) {
@@ -459,17 +515,21 @@ const WS = [
     return out;
   }},
  {id:'sayyaz', cat:'mat', ic:'🍎', title:'Say ve Yaz', desc:'Nesneleri ya da onluk çerçeveyi say, sayısını kutuya yaz.', head:() => 'Say ve Yaz', sub:() => 'Kaç tane olduğunu say, kutuya yaz.',
-  def:{max:'10', gos:'nesne', sayfa:'1', cevap:false}, math:true,
-  opts:[{k:'max', l:'Sayı aralığı', t:'seg', o:[['5','1–5'],['10','1–10'],['20','1–20']]}, {k:'gos', l:'Gösterim', t:'seg', o:[['nesne','Resimli nesne'],['cerceve','Onluk çerçeve']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
+  def:{liste:'', max:'10', gos:'nesne', nesne:'karisik', sayfa:'1', cevap:false}, math:true,
+  opts:[{k:'liste', l:'Kendi sayıların', t:'txt', ph:'ör. 3, 7, 5, 9', h:'Boş bırakırsan aralıktan rastgele seçilir.'}, {k:'max', l:'Sayı aralığı', t:'seg', o:[['5','1–5'],['10','1–10'],['20','1–20']], show:o => !hasOwn(o, 'liste')},
+        {k:'gos', l:'Gösterim', t:'seg', o:[['nesne','Resimli nesne'],['cerceve','Onluk çerçeve']]}, {k:'nesne', l:'Nesne', t:'sel', o:[['karisik','Karışık']].concat(BANK.obj.map(e => [e, e])), show:o => o.gos === 'nesne'},
+        {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES, show:o => !hasOwn(o, 'liste')}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
   build(o, R) {
-    const out = [], key = [];
-    for (let p = 0; p < +o.sayfa; p++) {
+    const own = NUMS(o.liste).filter(n => n >= 0 && n <= 20), out = [], key = []; let k = 0;
+    for (let p = 0; p < (own.length ? 12 : +o.sayfa); p++) {
+      if (own.length && k >= own.length) break;
       const P = page('Say ve Yaz', 'Kaç tane olduğunu say, kutuya yaz.'), ops = P.ops, cols = 2, cw = (P.X1 - P.X0) / cols, rf = rowsFit(P.y, P.bottom, 40, 5);
       for (let i = 0; i < rf.n * cols; i++) {
-        const x = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols)), n = ri(R, 1, +o.max), e = pick(R, BANK.obj);
+        if (own.length && k >= own.length) break;
+        const x = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols)), n = own.length ? own[k++] : ri(R, 1, +o.max), e = o.nesne && o.nesne !== 'karisik' && EMO[o.nesne] ? o.nesne : pick(R, BANK.obj);
         ops.push(RB(x + 1, top, cw - 4, 38, {r:3, s:'#c9ccd1', lw:0.3}));
         if (o.gos === 'cerceve') { tenFrames(ops, x + 5, top + 5, n, cw - 40); }
-        else { const per = n > 10 ? 7 : 5, rowsN = Math.ceil(n / per), s = Math.min(13, (cw - 34) / per, 33 / rowsN); for (let j = 0; j < n; j++) ops.push(IMG(e, x + 5 + (j % per) * s, top + 3 + Math.floor(j / per) * s, s - 0.8)); }
+        else { const per = n > 10 ? 7 : 5, rowsN = Math.max(1, Math.ceil(n / per)), s = Math.min(13, (cw - 34) / per, 33 / rowsN); for (let j = 0; j < n; j++) ops.push(IMG(e, x + 5 + (j % per) * s, top + 3 + Math.floor(j / per) * s, s - 0.8)); }
         ansBox(ops, x + cw - 25, top + 10, 18, 18); key.push(n);
       }
       out.push(ops);
@@ -478,15 +538,18 @@ const WS = [
     return out;
   }},
  {id:'boya', cat:'mat', ic:'🖍️', title:'Sayı Kadar Boya', desc:'Sayı kadar şekli boyama; daire, yıldız, kalp, kare.', head:() => 'Sayı Kadar Boya', sub:() => 'Soldaki sayı kadar şekli boya.',
-  def:{max:'10', sekil:'karisik', sayfa:'1'},
-  opts:[{k:'max', l:'Sayı aralığı', t:'seg', o:[['5','1–5'],['10','1–10']]}, {k:'sekil', l:'Şekil', t:'seg', o:[['daire','Daire'],['yildiz','Yıldız'],['kalp','Kalp'],['kare','Kare'],['karisik','Karışık']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}],
+  def:{liste:'', max:'10', sekil:'karisik', sayfa:'1'},
+  opts:[{k:'liste', l:'Kendi sayıların', t:'txt', ph:'ör. 2, 5, 8, 10', h:'En çok 10. Boş bırakırsan rastgele.'}, {k:'max', l:'Sayı aralığı', t:'seg', o:[['5','1–5'],['10','1–10']], show:o => !hasOwn(o, 'liste')},
+        {k:'sekil', l:'Şekil', t:'seg', o:[['daire','Daire'],['yildiz','Yıldız'],['kalp','Kalp'],['kare','Kare'],['karisik','Karışık']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES, show:o => !hasOwn(o, 'liste')}],
   build(o, R) {
-    const out = [];
-    for (let p = 0; p < +o.sayfa; p++) {
+    const own = NUMS(o.liste).filter(n => n >= 0 && n <= 10), out = []; let k = 0;
+    for (let p = 0; p < (own.length ? 12 : +o.sayfa); p++) {
+      if (own.length && k >= own.length) break;
       const P = page('Sayı Kadar Boya', 'Soldaki sayı kadar şekli boya.'), ops = P.ops, rf = rowsFit(P.y, P.bottom, 19, 4);
       for (let i = 0; i < rf.n; i++) {
-        const top = rf.at(i), n = ri(R, 1, +o.max), sh = o.sekil === 'karisik' ? pick(R, ['daire','yildiz','kalp','kare']) : o.sekil;
-        ops.push(RB(P.X0, top, 18, 18, {r:2.5, s:'#555', lw:0.35})); ops.push(T(String(n), P.X0 + 9, top + 14.5, 18, 'duz', '#111', 'c'));
+        if (own.length && k >= own.length) break;
+        const top = rf.at(i), n = own.length ? own[k++] : ri(R, 1, +o.max), sh = o.sekil === 'karisik' ? pick(R, ['daire','yildiz','kalp','kare']) : o.sekil;
+        ops.push(RB(P.X0, top, 18, 18, {r:2.5, s:'#555', lw:0.35})); ops.push(T(String(n), P.X0 + 9, top + 14.5, fitEm(String(n), 18, 15, 'duz'), 'duz', '#111', 'c'));
         const tot = 10, s = Math.min(14, (P.X1 - P.X0 - 24) / tot);
         for (let j = 0; j < tot; j++) shape(ops, sh, P.X0 + 24 + j*s + s/2, top + 9, s*0.42, null, '#444');
       }
@@ -495,18 +558,21 @@ const WS = [
     return out;
   }},
  {id:'onluk', cat:'mat', ic:'🧱', title:'Onluk ve Birlik', desc:'Onluk çubuklarını ve birlikleri say; çözümle ya da modeli çiz.', head:() => 'Onluk ve Birlik', sub:o => o.yon === 'model' ? 'Modeli say: kaç onluk, kaç birlik var? Sayıyı yaz.' : 'Sayının onluk ve birliklerini çiz, kutulara yaz.',
-  def:{max:'20', yon:'model', sayfa:'1', cevap:false}, math:true,
-  opts:[{k:'max', l:'Sayı aralığı', t:'seg', o:[['20','11–20'],['50','10–50'],['99','10–99']]}, {k:'yon', l:'Etkinlik', t:'seg', o:[['model','Modelden sayıya'],['ciz','Sayıdan modele']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
+  def:{liste:'', max:'20', yon:'model', sayfa:'1', cevap:false}, math:true,
+  opts:[{k:'liste', l:'Kendi sayıların', t:'txt', ph:'ör. 12, 15, 23, 40', h:'10 ile 99 arası. Boş bırakırsan rastgele.'}, {k:'max', l:'Sayı aralığı', t:'seg', o:[['20','11–20'],['50','10–50'],['99','10–99']], show:o => !hasOwn(o, 'liste')},
+        {k:'yon', l:'Etkinlik', t:'seg', o:[['model','Modelden sayıya'],['ciz','Sayıdan modele']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES, show:o => !hasOwn(o, 'liste')}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
   build(o, R) {
-    const out = [], key = [];
-    for (let p = 0; p < +o.sayfa; p++) {
+    const own = NUMS(o.liste).filter(n => n >= 1 && n <= 99), out = [], key = []; let k = 0;
+    for (let p = 0; p < (own.length ? 12 : +o.sayfa); p++) {
+      if (own.length && k >= own.length) break;
       const P = page('Onluk ve Birlik', o.yon === 'model' ? 'Modeli say: kaç onluk, kaç birlik var? Sayıyı yaz.' : 'Sayının onluk ve birliklerini çiz, kutulara yaz.'), ops = P.ops;
       const cols = 2, cw = (P.X1 - P.X0) / cols, rf = rowsFit(P.y, P.bottom, 56, 5);
       for (let i = 0; i < rf.n * cols; i++) {
-        const x = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols)), lo = +o.max === 20 ? 11 : 10, n = ri(R, lo, +o.max), t = Math.floor(n / 10), b = n % 10;
+        if (own.length && k >= own.length) break;
+        const x = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols)), lo = +o.max === 20 ? 11 : 10, n = own.length ? own[k++] : ri(R, lo, +o.max), t = Math.floor(n / 10), b = n % 10;
         ops.push(RB(x + 1, top, cw - 4, 54, {r:3, s:'#c9ccd1', lw:0.3}));
         if (o.yon === 'model') { blocks(ops, x + 5, top + 5, t, b, cw - 12); }
-        else { ops.push(T(String(n), x + 6, top + 15, 16, 'duz')); ops.push(RB(x + 30, top + 4, cw - 38, 26, {r:2, s:'#b0b4ba', lw:0.25, dash:[1,1]})); }
+        else { ops.push(T(String(n), x + 6, top + 15, 16, 'duz')); ops.push(RB(x + 30, top + 4, cw - 38, 36, {r:2, s:'#b0b4ba', lw:0.25, dash:[1,1]})); }
         const yb = top + 49, e = 5.2; let xx = x + 5;
         ansBox(ops, xx, yb - 6, 10, 8); xx += 12; ops.push(T('onluk', xx, yb, e, 'duz', '#222')); xx += tw('onluk', e, 'duz') + 3;
         ansBox(ops, xx, yb - 6, 10, 8); xx += 12; ops.push(T('birlik', xx, yb, e, 'duz', '#222')); xx += tw('birlik', e, 'duz') + 3;
@@ -519,14 +585,17 @@ const WS = [
     return out;
   }},
  {id:'sira', cat:'mat', ic:'🏁', title:'Sıra Sayısı', desc:'Soldan ya da sağdan istenen sıradaki nesneyi daire içine alma.', head:() => 'Sıra Sayısı', sub:() => 'İstenen sıradaki resmi daire içine al.',
-  def:{yon:'karisik', sayfa:'1'},
-  opts:[{k:'yon', l:'Yön', t:'seg', o:[['sol','Soldan'],['sag','Sağdan'],['karisik','Karışık']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}],
+  def:{liste:'', yon:'karisik', nesne:'karisik', sayfa:'1'},
+  opts:[{k:'liste', l:'Kendi sıraların', t:'txt', ph:'ör. 3, 5, 1, 8', h:'1 ile 8 arası. Boş bırakırsan rastgele.'}, {k:'yon', l:'Yön', t:'seg', o:[['sol','Soldan'],['sag','Sağdan'],['karisik','Karışık']]},
+        {k:'nesne', l:'Nesne', t:'sel', o:[['karisik','Karışık']].concat(BANK.obj.map(e => [e, e]))}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES, show:o => !hasOwn(o, 'liste')}],
   build(o, R) {
-    const out = [];
-    for (let p = 0; p < +o.sayfa; p++) {
+    const own = NUMS(o.liste).filter(n => n >= 1 && n <= 8), out = []; let k = 0;
+    for (let p = 0; p < (own.length ? 12 : +o.sayfa); p++) {
+      if (own.length && k >= own.length) break;
       const P = page('Sıra Sayısı', 'İstenen sıradaki resmi daire içine al.'), ops = P.ops, rf = rowsFit(P.y, P.bottom, 22, 5);
       for (let i = 0; i < rf.n; i++) {
-        const top = rf.at(i), n = ri(R, 1, 8), yon = o.yon === 'karisik' ? pick(R, ['sol','sag']) : o.yon, e = pick(R, BANK.obj);
+        if (own.length && k >= own.length) break;
+        const top = rf.at(i), n = own.length ? own[k++] : ri(R, 1, 8), yon = o.yon === 'karisik' ? pick(R, ['sol','sag']) : o.yon, e = o.nesne && o.nesne !== 'karisik' && EMO[o.nesne] ? o.nesne : pick(R, BANK.obj);
         const lab = (yon === 'sol' ? 'Soldan ' : 'Sağdan ') + n + '.'; ops.push(T(lab, P.X0, top + 13, 5.6, 'duz', '#222'));
         const x0 = P.X0 + 36, s = Math.min(17, (P.X1 - x0) / 8);
         for (let j = 0; j < 8; j++) ops.push(IMG(e, x0 + j*s + 1, top + 3, s - 3));
@@ -536,37 +605,48 @@ const WS = [
     }
     return out;
   }},
- {id:'ritmik', cat:'mat', ic:'🚂', title:'Ritmik Sayma', desc:"1'er, 2'şer, 5'er, 10'ar ileri ve geri sayma; boşlukları tamamla.", head:o => ({'1':"1'er",'2':"2'şer",'5':"5'er",'10':"10'ar"}[o.adim]) + (o.yon === 'geri' ? ' Geriye' : '') + ' Ritmik Sayma', sub:() => 'Sayı dizisindeki boş kutuları doldur.',
-  def:{adim:'1', yon:'ileri', max:'20', bos:'orta', sayfa:'1', cevap:false}, math:true,
-  opts:[{k:'adim', l:'Kaçar', t:'seg', o:[['1',"1'er"],['2',"2'şer"],['5',"5'er"],['10',"10'ar"]]}, {k:'yon', l:'Yön', t:'seg', o:[['ileri','İleri'],['geri','Geri'],['karisik','Karışık']]},
-        {k:'max', l:'En büyük sayı', t:'seg', o:[['20','20'],['50','50'],['100','100']]}, {k:'bos', l:'Boş kutu', t:'seg', o:[['az','Az'],['orta','Orta'],['cok','Çok']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
+ {id:'ritmik', cat:'mat', ic:'🚂', title:'Ritmik Sayma', desc:"1'er, 2'şer, 5'er, 10'ar ya da kendi dizilerin; boşlukları tamamla.", head:o => hasOwn(o, 'liste') ? 'Ritmik Sayma' : ({'1':"1'er",'2':"2'şer",'5':"5'er",'10':"10'ar"}[o.adim]) + (o.yon === 'geri' ? ' Geriye' : '') + ' Ritmik Sayma', sub:() => 'Sayı dizisindeki boş kutuları doldur.',
+  def:{liste:'', adim:'1', yon:'ileri', max:'20', bos:'orta', sayfa:'1', cevap:false}, math:true,
+  opts:[{k:'liste', l:'Kendi dizilerin (her satıra bir dizi)', t:'area', ph:'ör.\n2 4 _ 8 _ 12\n50 _ 40 35 _', h:'Boş kutu için _ ya da ? yaz. Boş bırakırsan aşağıdaki ayarlarla hazırlanır.'},
+        {k:'adim', l:'Kaçar', t:'seg', o:[['1',"1'er"],['2',"2'şer"],['5',"5'er"],['10',"10'ar"]], show:o => !hasOwn(o, 'liste')}, {k:'yon', l:'Yön', t:'seg', o:[['ileri','İleri'],['geri','Geri'],['karisik','Karışık']], show:o => !hasOwn(o, 'liste')},
+        {k:'max', l:'En büyük sayı', t:'seg', o:[['20','20'],['50','50'],['100','100']], show:o => !hasOwn(o, 'liste')}, {k:'bos', l:'Boş kutu', t:'seg', o:[['az','Az'],['orta','Orta'],['cok','Çok']], show:o => !hasOwn(o, 'liste')},
+        {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES, show:o => !hasOwn(o, 'liste')}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
   build(o, R) {
-    const out = [], key = [], st = +o.adim, mx = Math.max(+o.max, st * 9);
-    for (let p = 0; p < +o.sayfa; p++) {
-      const P = page(this.head(o), 'Sayı dizisindeki boş kutuları doldur.'), ops = P.ops, rf = rowsFit(P.y, P.bottom, 16, 4.5), n = 8, bw = (P.X1 - P.X0) / n;
+    const own = String(o.liste || '').split('\n').map(l => (l.match(/\d+|[_?]+/g) || []).map(t => /\d/.test(t) ? t : null)).filter(a => a.length >= 2);
+    const out = [], key = [], st = +o.adim, mx = Math.max(+o.max, st * 9); let k = 0;
+    for (let p = 0; p < (own.length ? 12 : +o.sayfa); p++) {
+      if (own.length && k >= own.length) break;
+      const P = page(this.head(o), 'Sayı dizisindeki boş kutuları doldur.'), ops = P.ops, rf = rowsFit(P.y, P.bottom, 16, 4.5);
       for (let i = 0; i < rf.n; i++) {
-        const top = rf.at(i), geri = o.yon === 'geri' || (o.yon === 'karisik' && R() < 0.5);
-        const maxStart = Math.floor((mx - st * (n - 1)) / st); const s0 = ri(R, 0, Math.max(0, maxStart)) * st;
-        let seq = Array.from({length:n}, (_, j) => s0 + j*st); if (geri) seq.reverse();
-        const nb = {az:2, orta:3, cok:5}[o.bos]; const hide = new Set(shuf(R, Array.from({length:n - 1}, (_, j) => j + 1)).slice(0, nb));
-        seq.forEach((v, j) => { const x = P.X0 + j*bw; ops.push(RB(x + 0.6, top, bw - 1.2, 14, {r:2, s:'#555', lw:0.35, f: hide.has(j) ? null : (S.c.mode === 'sb' ? '#f2f2f2' : '#eef5ff')})); if (!hide.has(j)) ops.push(T(String(v), x + bw/2, top + 10.5, 11, 'duz', '#111', 'c')); });
-        key.push(seq.filter((_, j) => hide.has(j)).join(', '));
+        if (own.length && k >= own.length) break;
+        const top = rf.at(i); let cells;
+        if (own.length) { cells = own[k++].slice(0, 12); key.push(cells.map(c => c ?? '…').join(' ')); }
+        else {
+          const n = 8, geri = o.yon === 'geri' || (o.yon === 'karisik' && R() < 0.5), maxStart = Math.floor((mx - st * (n - 1)) / st), s0 = ri(R, 0, Math.max(0, maxStart)) * st;
+          let seq = Array.from({length:n}, (_, j) => s0 + j*st); if (geri) seq.reverse();
+          const hide = new Set(shuf(R, Array.from({length:n - 1}, (_, j) => j + 1)).slice(0, {az:2, orta:3, cok:5}[o.bos]));
+          cells = seq.map((v, j) => hide.has(j) ? null : String(v)); key.push(seq.filter((_, j) => hide.has(j)).join(', '));
+        }
+        const bw = (P.X1 - P.X0) / Math.max(8, cells.length);
+        cells.forEach((v, j) => { const x = P.X0 + j*bw; ops.push(RB(x + 0.6, top, bw - 1.2, 14, {r:2, s:'#555', lw:0.35, f: v == null ? null : (S.c.mode === 'sb' ? '#f2f2f2' : '#eef5ff')})); if (v != null) ops.push(T(v, x + bw/2, top + 10.5, fitEm(v, 11, bw - 3, 'duz'), 'duz', '#111', 'c')); });
       }
       out.push(ops);
     }
     if (o.cevap) out.push(keyPage(this.head(o), key));
     return out;
   }},
- {id:'oruntu', cat:'mat', ic:'🔷', title:'Örüntü', desc:'Şekil örüntülerinin kuralını bul, boşlukları çiz.', head:() => 'Örüntü', sub:() => 'Örüntünün kuralını bul, boş kutulara gelen şekli çiz.',
-  def:{kural:'karisik', sayfa:'1'},
-  opts:[{k:'kural', l:'Kural', t:'seg', o:[['AB','AB'],['AAB','AAB'],['ABB','ABB'],['ABC','ABC'],['karisik','Karışık']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}],
+ {id:'oruntu', cat:'mat', ic:'🔷', title:'Örüntü', desc:'Şekil örüntülerinin kuralını bul, boşlukları çiz; kuralı sen de yazabilirsin.', head:() => 'Örüntü', sub:() => 'Örüntünün kuralını bul, boş kutulara gelen şekli çiz.',
+  def:{liste:'', kural:'karisik', sayfa:'1'},
+  opts:[{k:'liste', l:'Kendi kuralların (her satıra bir kural)', t:'txt', ph:'ör. AB, AAB, ABC, ABBC', h:'A, B, C, D birer şekil. Boş bırakırsan aşağıdaki kural kullanılır.'},
+        {k:'kural', l:'Kural', t:'seg', o:[['AB','AB'],['AAB','AAB'],['ABB','ABB'],['ABC','ABC'],['karisik','Karışık']], show:o => !hasOwn(o, 'liste')}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}],
   build(o, R) {
-    const out = [], SH = ['daire','kare','ucgen','yildiz','kalp'], CO = ['#e4572e','#2e86de','#f2c14e','#4caf50','#9b59b6'];
+    const own = String(o.liste || '').toUpperCase().split(/[\s,;]+/).filter(s => /^[A-D]{2,6}$/.test(s));
+    const out = [], SH = ['daire','kare','ucgen','yildiz','kalp'], CO = ['#e4572e','#2e86de','#f2c14e','#4caf50','#9b59b6']; let k = 0;
     for (let p = 0; p < +o.sayfa; p++) {
       const P = page('Örüntü', 'Örüntünün kuralını bul, boş kutulara gelen şekli çiz.'), ops = P.ops, rf = rowsFit(P.y, P.bottom, 18, 5), n = 10, s = (P.X1 - P.X0) / n;
       for (let i = 0; i < rf.n; i++) {
-        const top = rf.at(i), rule = o.kural === 'karisik' ? pick(R, ['AB','AAB','ABB','ABC']) : o.kural;
-        const kinds = shuf(R, SH.map((sh, j) => [sh, CO[j]])).slice(0, 3);
+        const top = rf.at(i), rule = own.length ? own[k++ % own.length] : (o.kural === 'karisik' ? pick(R, ['AB','AAB','ABB','ABC']) : o.kural);
+        const kinds = shuf(R, SH.map((sh, j) => [sh, CO[j]])).slice(0, 4);
         for (let j = 0; j < n; j++) {
           const x = P.X0 + j*s, [sh, c] = kinds[rule.charCodeAt(j % rule.length) - 65];
           if (j >= n - 3) ops.push(RB(x + 0.8, top + 1, s - 1.6, 16, {r:2, s:'#777', lw:0.3, dash:[1, 0.8]}));
@@ -577,13 +657,14 @@ const WS = [
     }
     return out;
   }},
- {id:'islem', cat:'mat', ic:'➕', title:'Toplama ve Çıkarma', desc:'Toplama, çıkarma ya da karışık; yan yana veya alt alta; sıfırlı ve eşit sayılı seçenekler.', head:o => ({topla:'Toplama İşlemleri', cikar:'Çıkarma İşlemleri', karisik:'Toplama ve Çıkarma İşlemleri'}[o.islem]), sub:() => 'İşlemleri yap, sonucu kutuya yaz.',
-  def:{islem:'topla', max:'10', ozel:'normal', dizilim:'yan', eldesiz:true, sayfa:'1', cevap:false}, math:true,
-  opts:[{k:'islem', l:'İşlem', t:'seg', o:[['topla','Toplama'],['cikar','Çıkarma'],['karisik','Karışık']]}, {k:'max', l:'Sayı aralığı', t:'seg', o:[['5','5 içinde'],['10','10 içinde'],['20','20 içinde']]},
-        {k:'ozel', l:'Özel alıştırma', t:'seg', o:[['normal','Normal'],['sifir','Sıfırın etkisi'],['esit','Eşit sayıların farkı'],['on','Toplamı 10']]},
-        {k:'dizilim', l:'Dizilim', t:'seg', o:[['yan','Yan yana'],['alt','Alt alta']]}, {k:'eldesiz', l:'20 içinde eldesiz / onluk bozmadan', t:'chk'}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
+ {id:'islem', cat:'mat', ic:'➕', title:'Toplama ve Çıkarma', desc:'Kendi işlemlerin ya da hazır toplama, çıkarma; yan yana veya alt alta.', head:o => hasOwn(o, 'liste') ? 'İşlemler' : ({topla:'Toplama İşlemleri', cikar:'Çıkarma İşlemleri', karisik:'Toplama ve Çıkarma İşlemleri'}[o.islem]), sub:() => 'İşlemleri yap, sonucu kutuya yaz.',
+  def:{liste:'', islem:'topla', max:'10', ozel:'normal', dizilim:'yan', eldesiz:true, sayfa:'1', cevap:false}, math:true,
+  opts:[{k:'liste', l:'Kendi işlemlerin (her satıra bir işlem)', t:'area', ph:'ör.\n7 + 5\n12 - 4\n3 + ? = 9', h:'Sonuç kutusu kendiliğinden eklenir. Kutu istediğin yere ? yaz. Boş bırakırsan aşağıdaki ayarlarla hazırlanır.'},
+        {k:'islem', l:'İşlem', t:'seg', o:[['topla','Toplama'],['cikar','Çıkarma'],['karisik','Karışık']], show:o => !hasOwn(o, 'liste')}, {k:'max', l:'Sayı aralığı', t:'seg', o:[['5','5 içinde'],['10','10 içinde'],['20','20 içinde']], show:o => !hasOwn(o, 'liste')},
+        {k:'ozel', l:'Özel alıştırma', t:'seg', o:[['normal','Normal'],['sifir','Sıfırın etkisi'],['esit','Eşit sayıların farkı'],['on','Toplamı 10']], show:o => !hasOwn(o, 'liste')},
+        {k:'dizilim', l:'Dizilim', t:'seg', o:[['yan','Yan yana'],['alt','Alt alta']]}, {k:'eldesiz', l:'20 içinde eldesiz / onluk bozmadan', t:'chk', show:o => !hasOwn(o, 'liste')}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES, show:o => !hasOwn(o, 'liste')}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
   build(o, R) {
-    const out = [], key = [], mx = +o.max;
+    const out = [], key = [], mx = +o.max, own = LINES(o.liste).map(EXPR).filter(Boolean); let k = 0;
     const make = () => {
       let op = o.islem === 'karisik' ? pick(R, ['+','-']) : (o.islem === 'topla' ? '+' : '-'), a, b;
       if (o.ozel === 'sifir') { a = ri(R, 0, mx); b = 0; if (R() < 0.3) [a, b] = op === '+' ? [0, a] : [a, b]; }
@@ -593,18 +674,23 @@ const WS = [
         if (op === '+') { a = ri(R, 1, mx - 1); b = ri(R, 1, mx - a); } else { a = ri(R, 2, mx); b = ri(R, 1, a - (R() < 0.15 ? 0 : 1)); }
         if (!(mx === 20 && o.eldesiz) || (op === '+' ? (a % 10) + (b % 10) < 10 || a + b < 10 : (a % 10) >= (b % 10))) break;
       }
-      return {a, b, op, r: op === '+' ? a + b : a - b};
+      return {parts:[a, op, b, '=', null], ans: String(op === '+' ? a + b : a - b)};
     };
-    for (let p = 0; p < +o.sayfa; p++) {
+    for (let p = 0; p < (own.length ? 12 : +o.sayfa); p++) {
+      if (own.length && k >= own.length) break;
       const P = page(this.head(o), 'İşlemleri yap, sonucu kutuya yaz.'), ops = P.ops, alt = o.dizilim === 'alt';
       const cols = alt ? 4 : 2, cw = (P.X1 - P.X0) / cols, rf = rowsFit(P.y, P.bottom, alt ? 34 : 16, alt ? 6 : 5), e = 9.5;
       for (let i = 0; i < rf.n * cols; i++) {
-        const q = make(), x = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols)); key.push(q.r);
-        if (alt) {
-          const xr = x + cw - 10; ops.push(T(String(q.a), xr, top + 8, e*1.1, 'duz', '#111', 'r')); ops.push(T(String(q.b), xr, top + 17, e*1.1, 'duz', '#111', 'r'));
-          ops.push(T(q.op, xr - 22, top + 17, e*1.1, 'duz', '#111')); ops.push(L(xr - 24, top + 20, xr + 2, top + 20, '#222', 0.45)); ansBox(ops, xr - 16, top + 22, 18, 10);
+        if (own.length && k >= own.length) break;
+        const q = own.length ? own[k++] : make(), x = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols)); key.push(q.ans);
+        const simple = q.parts.length === 5 && q.parts[3] === '=' && q.parts[4] === null && q.parts[0] != null && q.parts[2] != null;
+        if (alt && simple) {
+          const xr = x + cw - 10, a = String(q.parts[0]), b = String(q.parts[2]); ops.push(T(a, xr, top + 8, e*1.1, 'duz', '#111', 'r')); ops.push(T(b, xr, top + 17, e*1.1, 'duz', '#111', 'r'));
+          ops.push(T(q.parts[1], xr - 22, top + 17, e*1.1, 'duz', '#111')); ops.push(L(xr - 24, top + 20, xr + 2, top + 20, '#222', 0.45)); ansBox(ops, xr - 16, top + 22, 18, 10);
+        } else if (simple) {
+          const xe = x + cw * 0.52, s = `${q.parts[0]} ${q.parts[1]} ${q.parts[2]}`, e2 = fitEm(s, e, cw * 0.5, 'duz'); ops.push(T(s, xe, top + 11, e2, 'duz', '#111', 'r')); ops.push(T('=', xe + 2.5, top + 11, e, 'duz')); ansBox(ops, xe + 9, top + 2.5, 16, 11);
         } else {
-          const xe = x + cw * 0.52; ops.push(T(`${q.a} ${q.op} ${q.b}`, xe, top + 11, e, 'duz', '#111', 'r')); ops.push(T('=', xe + 2.5, top + 11, e, 'duz')); ansBox(ops, xe + 9, top + 2.5, 16, 11);
+          let xx = x + 3; for (const t of q.parts) { if (t === null) { ansBox(ops, xx, top + 2.5, 14, 11); xx += 16; } else { const s = String(t), e2 = Math.min(e, e * (cw - 6) / (q.parts.length * 9)); ops.push(T(s, xx, top + 11, e2 < e ? e2 : e, 'duz')); xx += tw(s, e2 < e ? e2 : e, 'duz') + 2.2; } }
         }
       }
       out.push(ops);
@@ -612,21 +698,28 @@ const WS = [
     if (o.cevap) out.push(keyPage(this.head(o), key));
     return out;
   }},
- {id:'verilmeyen', cat:'mat', ic:'❓', title:'Verilmeyeni Bulalım', desc:'Toplanan, eksilen ya da çıkanı bulma; eşitliği tamamla.', head:() => 'Verilmeyeni Bulalım', sub:() => 'Kutuya gelecek sayıyı bul ve yaz.',
-  def:{tur:'karisik', max:'10', sayfa:'1', cevap:false}, math:true,
-  opts:[{k:'tur', l:'Bulunacak', t:'seg', o:[['toplanan','Toplanan'],['eksilen','Eksilen'],['cikan','Çıkan'],['karisik','Karışık']]}, {k:'max', l:'Sayı aralığı', t:'seg', o:[['10','10 içinde'],['20','20 içinde']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
+ {id:'verilmeyen', cat:'mat', ic:'❓', title:'Verilmeyeni Bulalım', desc:'Toplanan, eksilen ya da çıkanı bulma; kendi eşitliklerini de yazabilirsin.', head:() => 'Verilmeyeni Bulalım', sub:() => 'Kutuya gelecek sayıyı bul ve yaz.',
+  def:{liste:'', tur:'karisik', max:'10', sayfa:'1', cevap:false}, math:true,
+  opts:[{k:'liste', l:'Kendi eşitliklerin (her satıra bir tane)', t:'area', ph:'ör.\n4 + ? = 9\n? - 3 = 5\n8 - ? = 2', h:'Bulunacak sayının yerine ? yaz. Boş bırakırsan aşağıdaki ayarlarla hazırlanır.'},
+        {k:'tur', l:'Bulunacak', t:'seg', o:[['toplanan','Toplanan'],['eksilen','Eksilen'],['cikan','Çıkan'],['karisik','Karışık']], show:o => !hasOwn(o, 'liste')}, {k:'max', l:'Sayı aralığı', t:'seg', o:[['10','10 içinde'],['20','20 içinde']], show:o => !hasOwn(o, 'liste')},
+        {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES, show:o => !hasOwn(o, 'liste')}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
   build(o, R) {
-    const out = [], key = [], mx = +o.max;
-    for (let p = 0; p < +o.sayfa; p++) {
+    const out = [], key = [], mx = +o.max, own = LINES(o.liste).map(EXPR).filter(Boolean); let k = 0;
+    for (let p = 0; p < (own.length ? 12 : +o.sayfa); p++) {
+      if (own.length && k >= own.length) break;
       const P = page('Verilmeyeni Bulalım', 'Kutuya gelecek sayıyı bul ve yaz.'), ops = P.ops, cols = 2, cw = (P.X1 - P.X0) / cols, rf = rowsFit(P.y, P.bottom, 16, 5), e = 9.5;
       for (let i = 0; i < rf.n * cols; i++) {
-        const x = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols)), tur = o.tur === 'karisik' ? pick(R, ['toplanan','eksilen','cikan']) : o.tur;
-        let parts, ans;
-        if (tur === 'toplanan') { const a = ri(R, 1, mx - 1), b = ri(R, 1, mx - a); if (R() < 0.5) { parts = [a, '+', null, '=', a + b]; ans = b; } else { parts = [null, '+', b, '=', a + b]; ans = a; } }
-        else if (tur === 'eksilen') { const a = ri(R, 2, mx), b = ri(R, 1, a - 1); parts = [null, '-', b, '=', a - b]; ans = a; }
-        else { const a = ri(R, 2, mx), b = ri(R, 1, a - 1); parts = [a, '-', null, '=', a - b]; ans = b; }
-        key.push(ans); let xx = x + 3;
-        for (const t of parts) { if (t === null) { ansBox(ops, xx, top + 2.5, 14, 11); xx += 16; } else { const s = String(t); ops.push(T(s, xx, top + 11, e, 'duz')); xx += tw(s, e, 'duz') + 2.2; } }
+        if (own.length && k >= own.length) break;
+        const x = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols)); let parts, ans;
+        if (own.length) { parts = own[k].parts; ans = own[k].ans; k++; }
+        else {
+          const tur = o.tur === 'karisik' ? pick(R, ['toplanan','eksilen','cikan']) : o.tur;
+          if (tur === 'toplanan') { const a = ri(R, 1, mx - 1), b = ri(R, 1, mx - a); if (R() < 0.5) { parts = [a, '+', null, '=', a + b]; ans = b; } else { parts = [null, '+', b, '=', a + b]; ans = a; } }
+          else if (tur === 'eksilen') { const a = ri(R, 2, mx), b = ri(R, 1, a - 1); parts = [null, '-', b, '=', a - b]; ans = a; }
+          else { const a = ri(R, 2, mx), b = ri(R, 1, a - 1); parts = [a, '-', null, '=', a - b]; ans = b; }
+        }
+        key.push(ans); let xx = x + 3; const e2 = Math.min(e, e * (cw - 6) / (parts.length * 9));
+        for (const t of parts) { if (t === null) { ansBox(ops, xx, top + 2.5, 14, 11); xx += 16; } else { const s = String(t); ops.push(T(s, xx, top + 11, e2, 'duz')); xx += tw(s, e2, 'duz') + 2.2; } }
       }
       out.push(ops);
     }
@@ -634,16 +727,20 @@ const WS = [
     return out;
   }},
  {id:'esitlik', cat:'mat', ic:'⚖️', title:'Eşitlik ve Terazi', desc:'Terazinin iki kefesini eşitle: eksik sayıyı bul.', head:() => 'Eşitlik ve Terazi', sub:() => 'Terazi dengede: kutuya gelecek sayıyı yaz.',
-  def:{max:'10', sayfa:'1', cevap:false}, math:true,
-  opts:[{k:'max', l:'Sayı aralığı', t:'seg', o:[['10','10 içinde'],['20','20 içinde']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
+  def:{liste:'', max:'10', sayfa:'1', cevap:false}, math:true,
+  opts:[{k:'liste', l:'Kendi eşitliklerin (her satıra bir tane)', t:'area', ph:'ör.\n3 + 4 = 5 + ?\n6 + 2 = ? + 1', h:'Sol kefe = sağ kefe. Bulunacak sayıya ? yaz. Boş bırakırsan rastgele.'},
+        {k:'max', l:'Sayı aralığı', t:'seg', o:[['10','10 içinde'],['20','20 içinde']], show:o => !hasOwn(o, 'liste')}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES, show:o => !hasOwn(o, 'liste')}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
   build(o, R) {
-    const out = [], key = [], mx = +o.max;
-    for (let p = 0; p < +o.sayfa; p++) {
+    const own = LINES(o.liste).filter(l => l.includes('=')).map(l => { const x = EXPR(l); const [a, b] = l.replace(/_+/g, '?').split('='); return x ? {L: a.trim().replace(/\s+/g, ' '), R: b.trim().replace(/\s+/g, ' '), ans: x.ans} : null; }).filter(Boolean);
+    const out = [], key = [], mx = +o.max; let k = 0;
+    for (let p = 0; p < (own.length ? 12 : +o.sayfa); p++) {
+      if (own.length && k >= own.length) break;
       const P = page('Eşitlik ve Terazi', 'Terazi dengede: kutuya gelecek sayıyı yaz.'), ops = P.ops, cols = 2, cw = (P.X1 - P.X0) / cols, rf = rowsFit(P.y, P.bottom, 46, 6);
       for (let i = 0; i < rf.n * cols; i++) {
-        const x = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols)), tot = ri(R, 2, mx), a = ri(R, 0, tot), c = ri(R, 0, tot);
-        const L1 = `${a} + ${tot - a}`, ans = tot - c; key.push(ans);
-        balance(ops, x + cw/2, top, cw - 8, L1, `${c} + `, S.c.mode);
+        if (own.length && k >= own.length) break;
+        const x = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols));
+        if (own.length) { const q = own[k++]; key.push(q.ans); balance(ops, x + cw/2, top, cw - 8, q.L, q.R, S.c.mode); }
+        else { const tot = ri(R, 2, mx), a = ri(R, 0, tot), c = ri(R, 0, tot); key.push(tot - c); balance(ops, x + cw/2, top, cw - 8, `${a} + ${tot - a}`, `${c} + ?`, S.c.mode); }
       }
       out.push(ops);
     }
@@ -651,15 +748,21 @@ const WS = [
     return out;
   }},
  {id:'karsilastir', cat:'mat', ic:'🐊', title:'Büyük, Küçük, Eşit', desc:'İki sayıyı ya da nesne grubunu karşılaştır: <, >, =', head:() => 'Büyük, Küçük, Eşit', sub:() => 'Dairenin içine <, > ya da = yaz.',
-  def:{max:'10', gos:'sayi', sayfa:'1', cevap:false}, math:true,
-  opts:[{k:'max', l:'Sayı aralığı', t:'seg', o:[['5','5 içinde'],['10','10 içinde'],['20','20 içinde']]}, {k:'gos', l:'Gösterim', t:'seg', o:[['sayi','Sayı'],['nesne','Nesne grupları']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
+  def:{liste:'', max:'10', gos:'sayi', sayfa:'1', cevap:false}, math:true,
+  opts:[{k:'liste', l:'Kendi sayı çiftlerin (her satıra iki sayı)', t:'area', ph:'ör.\n7 9\n12 8\n5 5', h:'Boş bırakırsan rastgele.'}, {k:'max', l:'Sayı aralığı', t:'seg', o:[['5','5 içinde'],['10','10 içinde'],['20','20 içinde']], show:o => !hasOwn(o, 'liste')},
+        {k:'gos', l:'Gösterim', t:'seg', o:[['sayi','Sayı'],['nesne','Nesne grupları (10 içinde)']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES, show:o => !hasOwn(o, 'liste')}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
   build(o, R) {
-    const out = [], key = [], mx = +o.max;
-    for (let p = 0; p < +o.sayfa; p++) {
-      const P = page('Büyük, Küçük, Eşit', 'Dairenin içine <, > ya da = yaz.'), ops = P.ops, nes = o.gos === 'nesne' && mx <= 10, cols = nes ? 1 : 2, cw = (P.X1 - P.X0) / cols, rf = rowsFit(P.y, P.bottom, nes ? 22 : 16, 5);
+    const own = String(o.liste || '').split('\n').map(l => (l.match(/\d+/g) || []).map(Number)).filter(a => a.length >= 2), out = [], key = [], mx = +o.max; let k = 0;
+    for (let p = 0; p < (own.length ? 12 : +o.sayfa); p++) {
+      if (own.length && k >= own.length) break;
+      const nesAll = o.gos === 'nesne' && (own.length ? own.every(([a, b]) => a <= 10 && b <= 10) : mx <= 10);
+      const P = page('Büyük, Küçük, Eşit', 'Dairenin içine <, > ya da = yaz.'), ops = P.ops, cols = nesAll ? 1 : 2, cw = (P.X1 - P.X0) / cols, rf = rowsFit(P.y, P.bottom, nesAll ? 22 : 16, 5);
       for (let i = 0; i < rf.n * cols; i++) {
-        const x = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols)), a = ri(R, 0, mx), b = R() < 0.2 ? a : ri(R, 0, mx); key.push(a < b ? '<' : a > b ? '>' : '=');
-        if (nes) { const e = pick(R, BANK.obj), s = 7.5; for (let j = 0; j < a; j++) ops.push(IMG(e, x + 2 + (j % 5) * s, top + 2 + Math.floor(j / 5) * s, s - 0.6)); const cx = x + cw/2; ops.push({t:'circ', cx, cy: top + 9, r: 7, s:'#555', lw:0.4}); for (let j = 0; j < b; j++) ops.push(IMG(e, cx + 12 + (j % 5) * s, top + 2 + Math.floor(j / 5) * s, s - 0.6)); }
+        if (own.length && k >= own.length) break;
+        const x = P.X0 + (i % cols) * cw, top = rf.at(Math.floor(i / cols)); let a, b;
+        if (own.length) [a, b] = own[k++]; else { a = ri(R, 0, mx); b = R() < 0.2 ? a : ri(R, 0, mx); }
+        key.push(a < b ? '<' : a > b ? '>' : '=');
+        if (nesAll) { const e = pick(R, BANK.obj), s = 7.5; for (let j = 0; j < a; j++) ops.push(IMG(e, x + 2 + (j % 5) * s, top + 2 + Math.floor(j / 5) * s, s - 0.6)); const cx = x + cw/2; ops.push({t:'circ', cx, cy: top + 9, r: 7, s:'#555', lw:0.4}); for (let j = 0; j < b; j++) ops.push(IMG(e, cx + 12 + (j % 5) * s, top + 2 + Math.floor(j / 5) * s, s - 0.6)); }
         else { const cx = x + cw/2 - 6; ops.push(T(String(a), cx - 8, top + 11, 9.5, 'duz', '#111', 'r')); ops.push({t:'circ', cx, cy: top + 7.5, r: 6, s:'#555', lw:0.4}); ops.push(T(String(b), cx + 8, top + 11, 9.5, 'duz')); }
       }
       out.push(ops);
@@ -667,31 +770,49 @@ const WS = [
     if (o.cevap) out.push(keyPage('Büyük, Küçük, Eşit', key));
     return out;
   }},
- {id:'problem', cat:'mat', ic:'🧺', title:'Toplama ve Çıkarma Problemleri', desc:'Günlük hayattan kısa problemler; işlem ve cevap alanı.', head:() => 'Problemler', sub:() => 'Problemi oku, işlemini yap, cevabını yaz.',
-  def:{islem:'karisik', max:'10', sayfa:'1', cevap:false}, math:true,
-  opts:[{k:'islem', l:'İşlem', t:'seg', o:[['topla','Toplama'],['cikar','Çıkarma'],['karisik','Karışık']]}, {k:'max', l:'Sayı aralığı', t:'seg', o:[['10','10 içinde'],['20','20 içinde']]}, {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk'}],
+ {id:'problem', cat:'mat', ic:'🧺', title:'Problemler', desc:'Kendi problemlerin ya da hazır kısa toplama-çıkarma problemleri.', head:() => 'Problemler', sub:() => 'Problemi oku, işlemini yap, cevabını yaz.',
+  def:{liste:'', islem:'karisik', max:'10', sayfa:'1', cevap:false}, math:true,
+  opts:[{k:'liste', l:'Kendi problemlerin (aralarına boş satır bırak)', t:'area', ph:'ör.\nAli 5 elma aldı. 3 elma daha aldı. Ali\'nin kaç elması oldu?\n\nSepette 8 yumurta vardı. 2 tanesi kırıldı. Kaç yumurta kaldı?', h:'Her problemin yanına, içinde geçen ve resmi kütüphanede olan ilk kelimenin resmi konur. Boş bırakırsan hazır problemler gelir.'},
+        {k:'islem', l:'İşlem', t:'seg', o:[['topla','Toplama'],['cikar','Çıkarma'],['karisik','Karışık']], show:o => !hasOwn(o, 'liste')}, {k:'max', l:'Sayı aralığı', t:'seg', o:[['10','10 içinde'],['20','20 içinde']], show:o => !hasOwn(o, 'liste')},
+        {k:'sayfa', l:'Sayfa sayısı', t:'seg', o:PAGES, show:o => !hasOwn(o, 'liste')}, {k:'cevap', l:'Cevap anahtarı sayfası', t:'chk', show:o => !hasOwn(o, 'liste')}],
   build(o, R) {
-    const out = [], key = [], mx = +o.max;
-    for (let p = 0; p < +o.sayfa; p++) {
-      const P = page('Problemler', 'Problemi oku, işlemini yap, cevabını yaz.'), ops = P.ops, rf = rowsFit(P.y, P.bottom, 46, 5), e = 5.8;
-      for (let i = 0; i < rf.n; i++) {
-        const top = rf.at(i), add = o.islem === 'topla' || (o.islem === 'karisik' && R() < 0.5), nm = pick(R, NAMES);
-        let a, b; if (add) { a = ri(R, 1, mx - 1); b = ri(R, 1, mx - a); } else { a = ri(R, 2, mx); b = ri(R, 1, a - 1); }
-        const t = pick(R, add ? BANK.probAdd : BANK.probSub), OB = t.o ? pick(R, t.o) : null, txt = t.s.replace(/\{a\}/g, a).replace(/\{b\}/g, b).replace(/\{N\}/g, nm).replace(/\{G\}/g, gen(nm)).replace(/\{o\}/g, OB ? OB[0] : '');
-        key.push(`${a} ${add ? '+' : '-'} ${b} = ${add ? a + b : a - b}`);
-        ops.push(T(String(i + 1) + '.', P.X0, top + 6, e, 'duz', COL('#b3311f')));
-        const lines = wrap(clean(txt), e, 'duz', P.X1 - P.X0 - 40); lines.forEach((ln, j) => ops.push(T(ln, P.X0 + 7, top + 6 + j * 7.2, e, 'duz')));
-        const pe = OB ? OB[1] : t.e; if (pe) ops.push(IMG(pe, P.X1 - 26, top, 24));
-        const yb = top + 8 + lines.length * 7.2;
+    const own = PARAS(o.liste), out = [], key = [], mx = +o.max, e = 5.8; let k = 0;
+    const picFor = txt => { for (const w of LO(txt).replace(/[^a-zçğıöşü ]/g, ' ').split(' ')) { if (!w) continue; for (let n = w.length; n >= 2; n--) { const pe = BANK.pics[w.slice(0, n)]; if (pe) return pe; } } return null; };
+    for (let p = 0; p < (own.length ? 12 : +o.sayfa); p++) {
+      if (own.length && k >= own.length) break;
+      const P = page('Problemler', 'Problemi oku, işlemini yap, cevabını yaz.'), ops = P.ops;
+      let y = P.y, n = 0;
+      while (true) {
+        let txt, pe, pend = null;
+        if (own.length) { if (k >= own.length) break; txt = own[k]; pe = picFor(txt); }
+        else {
+          const add = o.islem === 'topla' || (o.islem === 'karisik' && R() < 0.5), nm = pick(R, NAMES); let a, b;
+          if (add) { a = ri(R, 1, mx - 1); b = ri(R, 1, mx - a); } else { a = ri(R, 2, mx); b = ri(R, 1, a - 1); }
+          const t = pick(R, add ? BANK.probAdd : BANK.probSub), OB = t.o ? pick(R, t.o) : null;
+          txt = t.s.replace(/\{a\}/g, a).replace(/\{b\}/g, b).replace(/\{N\}/g, nm).replace(/\{G\}/g, gen(nm)).replace(/\{o\}/g, OB ? OB[0] : ''); pe = OB ? OB[1] : t.e;
+          txt = clean(txt); pend = `${a} ${add ? '+' : '-'} ${b} = ${add ? a + b : a - b}`;
+        }
+        const lines = wrap(txt, e, 'duz', P.X1 - P.X0 - 40), h = 8 + lines.length * 7.2 + 22;
+        if (y + h > P.bottom || (!own.length && n >= 5)) break;
+        n++; k += own.length ? 1 : 0; if (pend) key.push(pend);
+        ops.push(T(String(own.length ? k : n) + '.', P.X0, y + 6, e, 'duz', COL('#b3311f')));
+        lines.forEach((ln, j) => ops.push(T(ln, P.X0 + 7, y + 6 + j * 7.2, e, 'duz')));
+        if (pe) ops.push(IMG(pe, P.X1 - 26, y, 24));
+        const yb = y + 8 + lines.length * 7.2;
         ops.push(T('İşlem:', P.X0 + 7, yb + 6, 4.6, 'duz', '#444')); ops.push(RB(P.X0 + 24, yb, 70, 18, {r:2, s:'#b0b4ba', lw:0.25, dash:[1,1]}));
         ops.push(T('Cevap:', P.X0 + 104, yb + 6, 4.6, 'duz', '#444')); ops.push(L(P.X0 + 122, yb + 7, P.X1 - 4, yb + 7, '#777', 0.3, [0.6, 0.9]));
+        y += h + 6;
+        if (!own.length && n >= 5) break;
       }
+      if (own.length && n === 0) { k++; }   // sayfaya sığmayacak kadar uzun problem: atla
       out.push(ops);
     }
-    if (o.cevap) out.push(keyPage('Problemler', key));
+    if (o.cevap && !own.length) out.push(keyPage('Problemler', key));
     return out;
   }},
 ];
+for (const w of WS) if (!w.custom) w.opts = w.opts.concat(HEADOPTS(w.head(Object.assign({}, w.def)), w.sub(Object.assign({}, w.def))));
+
 
 /* ---------- matematik çizim parçaları ---------- */
 function shape(ops, sh, cx, cy, r, fill, stroke) {
@@ -720,19 +841,21 @@ function balance(ops, cx, top, w, left, right, mode) {
   for (const [sx, txt] of [[-1, left], [1, right]]) {
     const px = cx + sx*dx; ops.push(L(px, beam, px - pw/2 + 2, beam + 16, '#889', 0.25)); ops.push(L(px, beam, px + pw/2 - 2, beam + 16, '#889', 0.25));
     ops.push({t:'poly', pts:[[px - pw/2, beam + 16], [px + pw/2, beam + 16], [px + pw/2 - 3, beam + 20], [px - pw/2 + 3, beam + 20]], f: mode === 'sb' ? '#eee' : '#ffe8a3', s:'#776', lw:0.3});
-    const e = 7.5, tw1 = tw(txt, e, 'duz') + (sx > 0 ? 12 : 0); ops.push(T(txt, px - tw1/2, beam + 14.5, e, 'duz'));
-    if (sx > 0) ansBox(ops, px - tw1/2 + tw(txt, e, 'duz') + 1, beam + 8, 10, 8);
+    // "?" olan yerlere kutu
+    const segs = String(txt).split('?'), e0 = 7.5, need = segs.reduce((a, s2) => a + tw(s2, e0, 'duz'), 0) + (segs.length - 1) * 12, e = need > pw ? e0 * pw / need : e0;
+    let xx = px - (segs.reduce((a, s2) => a + tw(s2, e, 'duz'), 0) + (segs.length - 1) * 12 * e / e0) / 2;
+    segs.forEach((s2, j) => { if (s2) { ops.push(T(s2, xx, beam + 14.5, e, 'duz')); xx += tw(s2, e, 'duz'); } if (j < segs.length - 1) { ansBox(ops, xx + 1, beam + 8, 10 * e / e0, 8); xx += 12 * e / e0; } });
   }
 }
 function keyPage(title, key) {
-  const P = page(title + ' — Cevap Anahtarı', 'Öğretmen için'), ops = P.ops, cols = 4, cw = (P.X1 - P.X0) / cols, e = 4.8;
+  const P = page(title + ' — Cevap Anahtarı', 'Öğretmen için', true), ops = P.ops, cols = 4, cw = (P.X1 - P.X0) / cols, e = 4.8;
   key.forEach((k, i) => { const x = P.X0 + (i % cols) * cw, y = P.y + 6 + Math.floor(i / cols) * 7; if (y < P.bottom) ops.push(T((i + 1) + ') ' + k, x, y, fitEm((i + 1) + ') ' + k, e, cw - 3, 'duz'), 'duz', '#222')); });
   return ops;
 }
 
 /* ---------- serbest yazı (1.x'teki araç) ---------- */
 function yaziBuild() {
-  const Y = S.ws.yazi, P = page('', ''), ops = P.ops, z = +Y.size, em = EMZ(z), X0 = P.X0, X1 = P.X1;
+  const Y = S.ws.yazi, P = page('', '', true), ops = P.ops, z = +Y.size, em = EMZ(z), X0 = P.X0, X1 = P.X1;
   const rowH = 3*z, gmin = Math.max(2.2, 0.38*z), rf = rowsFit(P.y + 2*z, P.bottom, rowH, gmin), n = rf.n, W = X1 - X0 - 4, res = [];
   const SEQ = {a:['duz','silik','kesik','kontur'], b:['duz','kesik','kontur'], c:['kilavuz','kesik','silik'], d:['duz','kontur','kesik'], e:['silik','kesik','kontur']}[Y.kseq] || ['duz','silik','kesik','kontur'];
   for (let i = 0; i < n; i++) {
@@ -849,8 +972,10 @@ function optsUI() {
   $('yazipanel').hidden = !w.custom; $('again').hidden = !!w.custom || ['harf','rakam'].includes(w.id);
   if (w.custom) { $('opts').innerHTML = ''; return; }
   const o = OPTS(w.id);
-  $('opts').innerHTML = w.opts.map(d => {
-    const id = 'o_' + d.k;
+  $('opts').innerHTML = w.opts.filter(d => !d.show || d.show(o)).map(d => {
+    const id = 'o_' + d.k, hint = d.h ? `<p class="hint">${esc(d.h)}</p>` : '';
+    if (d.t === 'txt') return `<label for="${id}">${esc(d.l)}</label><input type="text" id="${id}" data-k="${d.k}" autocomplete="off" spellcheck="false" placeholder="${esc(d.ph || '')}" value="${esc(o[d.k] || '')}">${hint}`;
+    if (d.t === 'area') return `<label for="${id}">${esc(d.l)}</label><textarea id="${id}" data-k="${d.k}" spellcheck="false" placeholder="${esc(d.ph || '')}" rows="5">${esc(o[d.k] || '')}</textarea>${hint}`;
     if (d.t === 'seg') return `<label>${d.l}</label><div class="seg" data-k="${d.k}">${d.o.map(([v, l]) => `<button data-v="${v}" aria-pressed="${String(o[d.k]) === v}">${l}</button>`).join('')}</div>`;
     if (d.t === 'sel') return `<label for="${id}">${d.l}</label><select id="${id}" data-k="${d.k}">${d.o.map(([v, l]) => `<option value="${v}"${String(o[d.k]) === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
     if (d.t === 'chk') return `<label class="chk"><input type="checkbox" data-k="${d.k}"${o[d.k] ? ' checked' : ''}> ${d.l}</label>`;
@@ -872,7 +997,7 @@ function build() {
   const w = WS.find(x => x.id === S.sel);
   if (w.custom) { const L2 = yaziBuild(); yaziRowsUI(L2); $('sizeinfo').textContent = `Bu boyutta sayfaya ${L2.n} satır sığıyor (bant ${String(S.ws.yazi.size).replace('.', ',')} mm).`; return L2.pages; }
   const o = OPTS(w.id), R = rng((S.seed[w.id] || 1) * 7919 + 13);
-  return w.build.call(w, o, R);
+  PO = o; try { return w.build.call(w, o, R); } finally { PO = null; }
 }
 function render() {
   CUR = build();
@@ -889,7 +1014,15 @@ $('q').addEventListener('input', e => { query = e.target.value; listUI(); });
 $('cats').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cat = b.dataset.c; listUI(); });
 $('list').addEventListener('click', e => { const b = e.target.closest('.it'); if (b) selectWS(b.dataset.id); });
 $('opts').addEventListener('click', e => { const b = e.target.closest('.seg button'); if (!b) return; const k = b.parentElement.dataset.k, o = OPTS(S.sel); o[k] = b.dataset.v; optsUI(); render(); });
-$('opts').addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return; const o = OPTS(S.sel); o[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; optsUI(); render(); });
+$('opts').addEventListener('change', e => { const k = e.target.dataset.k; if (!k || e.target.type === 'text' || e.target.tagName === 'TEXTAREA') return; const o = OPTS(S.sel); o[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; optsUI(); render(); });
+// kendi içeriğini yazarken: her harfte önizleme güncellenir; kutu boşalınca / dolunca ilgili seçenekler gizlenir ya da görünür (imleç yerinde kalır)
+let inpT = null;
+$('opts').addEventListener('input', e => {
+  const k = e.target.dataset.k; if (!k || !(e.target.type === 'text' || e.target.tagName === 'TEXTAREA')) return;
+  const o = OPTS(S.sel), was = hasOwn(o, k); o[k] = e.target.value;
+  if (was !== hasOwn(o, k)) { const id = e.target.id, a = e.target.selectionStart, b = e.target.selectionEnd; optsUI(); const el = $(id); if (el) { el.focus(); try { el.setSelectionRange(a, b); } catch (x) {} } }
+  clearTimeout(inpT); inpT = setTimeout(render, 120);
+});
 for (const id of ['school','cls','title','tlabel','teacher']) $(id).addEventListener('input', e => { S.c[id] = e.target.value; render(); });
 for (const id of ['showName','showDate','showHead','frame']) $(id).addEventListener('change', e => { S.c[id] = e.target.checked; render(); });
 for (const k of ['guide','mode','fade','ink','band']) $(k).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.c[k] = b.dataset.v; render(); });
@@ -995,7 +1128,7 @@ async function checkUpdate(manual) {
 }
 async function doUpdate() {
   if (!UPD) return;
-  try { if (UPD.restart) { save(); await new Promise(r => setTimeout(r, 400)); await Neutralino.app.restartProcess(); } else { await Neutralino.os.open(UPD.url); $('updtxt').textContent = 'Kurulum tarayıcında iniyor; inince çalıştır.'; } }
+  try { if (UPD.restart) { save(); await new Promise(r => setTimeout(r, 500)); const exe = String((window.NL_ARGS || [])[0] || (window.NL_PATH + '/YaziCalismaKagidi.exe')).replace(/\//g, '\\'); await Neutralino.os.spawnProcess('"' + exe + '"'); await new Promise(r => setTimeout(r, 300)); await Neutralino.app.exit(); } else { await Neutralino.os.open(UPD.url); $('updtxt').textContent = 'Kurulum tarayıcında iniyor; inince çalıştır.'; } }
   catch (e) { $('updtxt').textContent = 'Olmadı: ' + (e && (e.message || e.code) || e) + '. Uygulamayı kapatıp açman yeterli.'; }
 }
 
